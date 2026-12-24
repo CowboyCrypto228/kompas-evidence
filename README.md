@@ -6,11 +6,20 @@ A local, browser-based research journal and audit tool for family trees in GEDCO
 
 ## Open the application
 
-Extract this archive and open **`dist/index.html`** (or use the separately supplied single-file `Kompas-Evidence-v0.4-Offline.html`) in a modern desktop browser. Keep the other files in `dist` with it. If your mobile file viewer cannot execute local JavaScript, open the application via its hosted private copy instead.
+Extract this archive and open **`dist/index.html`** (or use the separately supplied single-file `Kompas-Evidence-v0.5-Offline.html`) in a modern desktop browser. Keep the other files in `dist` with it. If your mobile file viewer cannot execute local JavaScript, open the application via its hosted private copy instead.
 
 No installation, account, server, or API key is required for the browser application. Start with the built-in fictional demo, or select an earlier and later GEDCOM file. Confirm that both files preserve the same individual identifiers, then run the comparison.
 
-The tool compares records by their GEDCOM cross-reference IDs. Do **not** compare independent exports with different IDs or files from different trees. It does not automatically match people by their names. The web interface accepts UTF-8 GEDCOM text files up to 8 MiB each; the CLI accepts up to 20 MiB, with additional core limits for decoded text and complex tree structure.
+**Change audit** compares records by their GEDCOM cross-reference IDs. Do not use stable-ID audit when exports may have different IDs; use the separate **Identity matching** workspace instead. It never automatically merges people. The web interface accepts UTF-8 GEDCOM text files up to 8 MiB each; the CLI accepts up to 20 MiB, with additional core limits for decoded text and complex tree structure.
+
+
+## Identity matching (v0.5)
+
+Choose **Identity matching** to compare two independent GEDCOM exports, including files whose record IDs were reassigned. Open both UTF-8 files or try the entirely fictional matching demo. Candidate pairs are suggested by inspectable record signals (name, birth date/year, place, identifiers and recorded relatives when available); scores order suggestions, not probabilities or verified identities. Conflicts and ambiguity require review. Choose a suggested person or manually select another record, then explicitly confirm each one-to-one pair. A person may remain unmatched; nothing is automatically accepted or merged.
+
+The relationship comparison counts only recorded assertions where **both endpoints** are paired by the researcher. Unmatched relationships in each file are reported separately, not mislabeled as added or removed. The matcher does not rewrite GEDCOM or modify the journal, nor does it prove biological relationships, historical identity or the correctness of a claim. See [matching method and synthetic example](docs/MATCHING-METHOD.md).
+
+Keep mapping exports private: they contain local record IDs and checksums, which guard against accidental file mismatch, not certify the person's identity. No data or search is sent to an external service by the matcher.
 
 ## Research tree and journal (v0.4)
 
@@ -55,16 +64,15 @@ To use the optional command-line interface (modern Node.js required):
 ```sh
 node scripts/cli.cjs examples/before.ged examples/after.ged --stable-ids
 node scripts/cli.cjs examples/before.ged examples/after.ged --stable-ids --details
+node scripts/match-cli.cjs examples/match-before.ged examples/match-after.ged
 node --test tests/*.test.cjs
-node qa/build-offline.cjs Kompas-Evidence-v0.4-Offline.html
+node qa/build-offline.cjs Kompas-Evidence-v0.5-Offline.html
 ```
+
+The independent-export CLI accepts an optional reviewed `--mapping MAPPING.json` file exported by the app; without it, no matches are confirmed. `--details` reveals potentially private fields. 
 
 The CLI prints aggregate counts by default. Detailed reports contain potentially private information. `--check` returns exit status 1 when the result requires review; invalid input returns 2.
 
 See [QA notes](docs/QA.md) for the verified behavior and any test limitations.
 
-**Status:** private prototype; licensing and public repository release should be agreed with the project owner before publication.
-
-## License
-
-MIT — see [LICENSE](LICENSE).
+**License:** MIT. Use synthetic examples when discussing bugs or contributions; do not share private research data.

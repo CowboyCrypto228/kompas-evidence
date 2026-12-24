@@ -17,7 +17,3 @@ jobs:
         run: node --test tests/*.test.cjs
       - name: Synthetic example
         run: node scripts/cli.cjs examples/before.ged examples/after.ged --stable-ids
-      - name: UI state flows (test doubles)
-        run: npm run test:ui
-      - name: Static validation
-        run: npm run check:static

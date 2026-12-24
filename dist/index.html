@@ -19,6 +19,10 @@
   <script defer src="scan-viewer.js"></script>
   <script defer src="evidence-lab.js"></script>
   <script defer src="journal-ui.js"></script>
+  <link rel="stylesheet" href="match.css">
+  <script defer src="match-core.js"></script>
+  <script defer src="match-demo.js"></script>
+  <script defer src="match-ui.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -38,6 +42,7 @@
   <nav class="workspace-nav" aria-label="Разделы приложения" id="workspace-nav">
     <button class="workspace-tab" type="button" id="journal-tab" aria-controls="journal-root" aria-pressed="true">Дерево и журнал</button>
     <button class="workspace-tab" type="button" id="audit-tab" aria-controls="main" aria-pressed="false">Проверка изменений</button>
+    <button class="workspace-tab" type="button" id="match-tab" aria-controls="match-root" aria-pressed="false">Сопоставление</button>
   </nav>
   <main id="main" class="container" hidden>
     <section class="hero" aria-labelledby="hero-title">
@@ -146,6 +151,7 @@
     </section>
   </main>
   <section id="journal-root" class="container" aria-label="Дерево и журнал"></section>
-  <footer class="footer"><span>Kompas Evidence <span class="version">v0.4</span></span><span data-i18n="footer">Локальный инструмент исследователя · Не изменяет GEDCOM</span></footer>
+  <section id="match-root" class="container" aria-label="Сопоставление" hidden></section>
+  <footer class="footer"><span>Kompas Evidence <span class="version">v0.5</span></span><span data-i18n="footer">Локальный инструмент исследователя · Не изменяет GEDCOM</span></footer>
 </body>
 </html>

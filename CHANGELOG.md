@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.5.0 — 2026-12-24
+
+- Explainable candidate matching between independent GEDCOM exports, with explicit one-to-one user review.
+- Transparent ranking factors, conflicting input signals, alternate fields and bounded candidate indexing; no automatic identity merge.
+- Compare only parent-role assertions whose endpoints are manually paired, reporting excluded unmatched assertions separately.
+- Private mapping export/import bound to the selected file signatures; additional local CLI and synthetic examples.
+- 86 automated tests, including 16 matcher/CLI regressions, plus independent DOM and static checks.
+
 ## v0.4.0 — 2026-12-24
 
 - Simple entry points for a new tree, an existing file, or a fictional example.

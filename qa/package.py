@@ -11,6 +11,10 @@ parser.add_argument("output", type=Path, help="ZIP output path")
 args = parser.parse_args()
 required = {
     "README.md", "README.ru.md", ".gitignore", ".github/workflows/test.yml",
+    "package.json", "LICENSE", "ROADMAP.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md",
+    "dist/match-core.js", "dist/match-demo.js", "dist/match-ui.js", "dist/match.css",
+    "examples/match-before.ged", "examples/match-after.ged", "docs/MATCHING-METHOD.md", "tests/matcher.test.cjs",
+    "qa/test-match-ui-mock.cjs", "scripts/match-cli.cjs",
     "dist/index.html", "dist/styles.css", "dist/app.js", "dist/core.js", "dist/demo-data.js",
     "dist/evidence-lab.js", "dist/evidence-lab.css", "dist/scan-viewer.js", "dist/scan-viewer.css",
     "dist/journal.css", "dist/journal-resources.css", "dist/journal-ui.js", "dist/journal-core.js", "dist/journal-resources.js",

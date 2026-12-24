@@ -91,17 +91,21 @@ const sandbox = {
 };
 // Audit regression suite keeps the journal as a deliberately tiny stub; the
 // separate journal UI suite exercises the actual new workspace.
-const journalCalls={mounts:0,language:null};
+const journalCalls={mounts:0,language:null}, matchCalls={mounts:0,language:null};
 sandbox.KompasJournalUI={
   mount(root){assert.equal(root,document.getElementById("journal-root"));journalCalls.mounts++;},
   setLanguage(lang){journalCalls.language=lang;}
+};
+sandbox.KompasMatchUI={
+  mount(root,lang){assert.equal(root,document.getElementById("match-root"));matchCalls.mounts++;matchCalls.language=lang;},
+  setLanguage(lang){matchCalls.language=lang;}
 };
 sandbox.window=sandbox;
 const ctx=vm.createContext(sandbox);
 if (offline) {
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
-  assert.equal(scripts.length,8);
-  for (const i of [0,1,3,7])vm.runInContext(scripts[i][1],ctx,{filename:"offline-inline-"+i+".js"});
+  assert.equal(scripts.length,11);
+  for (const i of [0,1,3,10])vm.runInContext(scripts[i][1],ctx,{filename:"offline-inline-"+i+".js"});
 } else {
   for (const file of ["core.js","demo-data.js","journal-resources.js","app.js"]) {
     vm.runInContext(fs.readFileSync(path.join(dist,file),"utf8"),ctx,{filename:file});
@@ -128,7 +132,19 @@ function syntheticFile(name,text){
   assert.equal($("journal-root").hidden,true);
   await $("journal-tab").trigger("click");
   assert.equal(journalCalls.mounts,1,"journal not remounted");
+  assert.equal($("match-root").hidden,true);
+  await $("match-tab").trigger("click");
+  assert.equal($("match-root").hidden,false);
+  assert.equal($("journal-root").hidden,true);
+  assert.equal($("main").hidden,true);
+  assert.equal($("match-tab").attributes["aria-pressed"],"true");
+  assert.equal(matchCalls.mounts,1);
+  assert.equal(matchCalls.language,"ru");
+  await $("journal-tab").trigger("click");
+  await $("match-tab").trigger("click");
+  assert.equal(matchCalls.mounts,1,"matcher not remounted");
   await $("audit-tab").trigger("click");
+  assert.equal($("match-root").hidden,true);
   await $("demo-btn").trigger("click");
   assert.equal($("results").hidden,false,"fictional demo shows results");
   assert.equal($("metrics").children.length,6);
@@ -157,6 +173,8 @@ function syntheticFile(name,text){
   await $("lang-en").trigger("click");
   assert.equal(document.documentElement.lang,"en");
   assert.equal(journalCalls.language,"en");
+  assert.equal(matchCalls.language,"en");
+  assert.equal($("match-tab").textContent,"Identity matching");
   assert.equal($("journal-tab").textContent,"Tree and journal");
   assert.equal($("lang-en").attributes["aria-pressed"],"true");
   assert.match($("review-badge").textContent,/Review required/i);

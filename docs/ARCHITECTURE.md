@@ -51,3 +51,7 @@ The user can store a journal copy in the browser only through an explicit save. 
 - `docs/EVIDENCE-SCHEMA.md` documents migration, link validation, deduplication, deletion and provenance-review reminders.
 
 The beginner workflow starts in the research tree, with comparison as a separate workspace. Evidence metadata is saved with the journal using the same explicit local-save or JSON-export path, while selected scan bytes are never automatically included.
+
+## Independent GEDCOM matching (v0.5)
+
+The new matching workspace is separate from stable-ID audit and journal data. `dist/match-core.js` produces bounded, explained candidate rankings from local snapshots, validates explicit one-to-one user selections, and compares only parent-role assertions with both endpoints mapped. Unmapped assertions are reported as excluded, not changes. Private mapping files are returned with signatures as accidental-file mismatch checks, not cryptographic authentication. The user can select another candidate manually. No automated merge, record modification, or claimed identity proof occurs. `scripts/match-cli.cjs` exposes aggregate-only output by default. The independent fictional demo and [matching method](MATCHING-METHOD.md) show tied candidates, conflict signals and excluded assertions.

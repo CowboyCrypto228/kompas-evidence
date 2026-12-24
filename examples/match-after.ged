@@ -1,0 +1,66 @@
+0 HEAD
+1 GEDC
+2 VERS 7.0
+0 @B701@ INDI
+1 NAME Nira /Velthorn/
+1 BIRT
+2 DATE 12 MAR 1910
+2 PLAC Fictional Village
+1 FAMC @FB9@
+1 FAMC @FB8@
+0 @B702@ INDI
+1 NAME Tovan /Velthorn/
+1 BIRT
+2 DATE 2 APR 1912
+2 PLAC Fictional Village
+1 FAMC @FB9@
+0 @B703@ INDI
+1 NAME Alwen /Velthorn/
+1 BIRT
+2 DATE 3 MAY 1882
+2 PLAC Fictional Village
+1 FAMS @FB9@
+1 FAMS @FB7@
+1 FAMS @FB6@
+0 @B704@ INDI
+1 NAME Mera /Stoneweft/
+1 BIRT
+2 DATE 4 JUN 1885
+2 PLAC Fictional Hamlet
+0 @B705@ INDI
+1 NAME Dorin /Ashmere/
+1 BIRT
+2 DATE 5 JUL 1883
+2 PLAC Fictional Hamlet
+1 FAMS @FB8@
+0 @B706@ INDI
+1 NAME Iven /Mossvale/
+1 BIRT
+2 DATE 1908
+2 PLAC Fictional Hamlet
+1 FAMC @FB6@
+0 @B707@ INDI
+1 NAME Iven /Mossvale/
+1 BIRT
+2 DATE 1908
+2 PLAC Fictional Hamlet
+1 FAMC @FB7@
+0 @B708@ INDI
+1 NAME Sera /Brookfern/
+1 BIRT
+2 DATE 1921
+2 PLAC Fictional Village
+0 @FB9@ FAM
+1 HUSB @B703@
+1 CHIL @B701@
+1 CHIL @B702@
+0 @FB8@ FAM
+1 HUSB @B705@
+1 CHIL @B701@
+0 @FB7@ FAM
+1 HUSB @B703@
+1 CHIL @B707@
+0 @FB6@ FAM
+1 HUSB @B703@
+1 CHIL @B706@
+0 TRLR

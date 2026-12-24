@@ -357,25 +357,30 @@
     const csv=[header,...rows].map(row=>row.map(csvCell).join(",")).join("\r\n");
     download("kompas-links.csv","text/csv;charset=utf-8","\ufeff"+csv);
   }
-  // The two independent workspaces retain their state when the view changes.
-  let journalMounted=false;
+  // The independent workspaces retain their state when the view changes.
+  let journalMounted=false,matchMounted=false;
   function workspaceLanguage(){
     if(!$("workspace-nav"))return;
     $("workspace-nav").setAttribute("aria-label",lang==="ru"?"Разделы приложения":"Application workspaces");
     $("journal-tab").textContent=lang==="ru"?"Дерево и журнал":"Tree and journal";
     $("audit-tab").textContent=lang==="ru"?"Проверка изменений":"Change audit";
     $("journal-root").setAttribute("aria-label",lang==="ru"?"Дерево и журнал":"Tree and journal");
+    $("match-tab").textContent=lang==="ru"?"Сопоставление":"Identity matching";
+    $("match-root").setAttribute("aria-label",lang==="ru"?"Сопоставление":"Identity matching");
     if(journalMounted && globalThis.KompasJournalUI?.setLanguage)globalThis.KompasJournalUI.setLanguage(lang);
+    if(matchMounted && globalThis.KompasMatchUI?.setLanguage)globalThis.KompasMatchUI.setLanguage(lang);
   }
   function switchWorkspace(next) {
     if(!$("workspace-nav"))return;
-    const journal=next==="journal";
-    $("main").hidden=journal;
+    const journal=next==="journal", match=next==="match", audit=next==="audit";
+    $("main").hidden=!audit;
     $("journal-root").hidden=!journal;
-    $("audit-tab").setAttribute("aria-pressed",String(!journal));
+    $("match-root").hidden=!match;
+    $("audit-tab").setAttribute("aria-pressed",String(audit));
     $("journal-tab").setAttribute("aria-pressed",String(journal));
+    $("match-tab").setAttribute("aria-pressed",String(match));
     const skip=document.querySelector?.(".skip");
-    if(skip)skip.setAttribute("href",journal?"#journal-root":"#main");
+    if(skip)skip.setAttribute("href",journal?"#journal-root":match?"#match-root":"#main");
     if(journal&&!journalMounted){
       try{
         if(!globalThis.KompasJournalUI?.mount)throw new Error("journal unavailable");
@@ -388,6 +393,19 @@
         error.setAttribute("role","alert");
         error.textContent=lang==="ru"?"Не удалось открыть журнал. Обновите приложение.":"The journal could not be opened. Reload the application.";
         $("journal-root").replaceChildren(error);
+      }
+    }
+    if(match&&!matchMounted){
+      try {
+        if(!globalThis.KompasMatchUI?.mount)throw new Error("matcher unavailable");
+        $("match-root").replaceChildren();
+        globalThis.KompasMatchUI.mount($("match-root"),lang);
+        matchMounted=true;
+      }catch(_){
+        const error=document.createElement("p");
+        error.setAttribute("role","alert");
+        error.textContent=lang==="ru"?"Не удалось открыть сопоставление. Обновите приложение.":"Identity matching could not be opened. Reload the application.";
+        $("match-root").replaceChildren(error);
       }
     }
   }
@@ -437,6 +455,7 @@
   if($("workspace-nav")){
     $("journal-tab").addEventListener("click",()=>switchWorkspace("journal"));
     $("audit-tab").addEventListener("click",()=>switchWorkspace("audit"));
+    $("match-tab").addEventListener("click",()=>switchWorkspace("match"));
   }
   setLang("ru");
   switchWorkspace("journal");

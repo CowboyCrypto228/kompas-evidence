@@ -1,5 +1,5 @@
 /* Local research journal — namespaced to preserve the existing comparison audit. */
-.workspace-nav{max-width:1180px;margin:0 auto;display:flex;gap:.6rem;padding:14px 24px 0}
+.workspace-nav{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:.6rem;padding:14px 24px 0}
 .workspace-tab{flex:1;min-height:48px;max-width:330px;border:1px solid #c8ddd7;border-radius:12px;padding:11px 15px;background:#fff;color:#31564f;font:inherit;font-weight:650;cursor:pointer;transition:background .15s}
 .workspace-tab[aria-pressed="true"]{background:#11695e;color:#fff;border-color:#11695e}
 #journal-root{--j-border:#d6e4df;--j-ink:#173934;--j-teal:#12685c;--j-muted:#58716a;--j-bg:#f2f8f5;color:var(--j-ink)}
@@ -73,7 +73,7 @@
 #journal-root [hidden]{display:none!important}
 @media(max-width:650px){
 .workspace-nav{padding:12px 12px 0}
-.workspace-tab{min-width:0;padding:9px;font-size:.9rem}
+.workspace-tab{min-width:0;padding:9px;font-size:.9rem;overflow-wrap:anywhere;flex-basis:30%}
 #journal-root .j-panel{padding:15px}
 #journal-root .j-form-grid{grid-template-columns:1fr}
 #journal-root .j-field input,#journal-root .j-field select,#journal-root .j-field textarea{font-size:16px}
