@@ -1,12 +1,12 @@
 # Kompas Evidence
 
-[Русская версия](README.ru.md)
+[Русская версия](README.ru.md) · [Try the live demo](https://cowboycrypto228.github.io/kompas-evidence/)
 
 A local, browser-based research journal and audit tool for family trees in GEDCOM format. It is designed for genealogists who want to inspect what changed before accepting AI-assisted or manual edits.
 
 ## Open the application
 
-Extract this archive and open **`dist/index.html`** (or use the separately supplied single-file `Kompas-Evidence-v1.0.1-Offline.html`) in a modern desktop browser. Keep the other files in `dist` with it. If your mobile file viewer cannot execute local JavaScript, use a hosted copy of the application if available.
+Try the [live demo](https://cowboycrypto228.github.io/kompas-evidence/) with the built-in fictional example, or download/clone the repository and open **`dist/index.html`** (or use the separately supplied single-file `Kompas-Evidence-v1.0.1-Offline.html`) in a modern desktop browser. Keep the other files in `dist` with it. If your mobile file viewer cannot execute local JavaScript, use a hosted copy of the application if available.
 
 No installation, account, server, or API key is required for the browser application. Start in Tree and journal with the built-in fictional example or your own file. To compare revisions, choose Change audit, select an earlier and later GEDCOM file, and confirm that both files preserve the same individual identifiers.
 
