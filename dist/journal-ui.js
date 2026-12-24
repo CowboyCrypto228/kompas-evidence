@@ -2,7 +2,7 @@
 (function(root){
 "use strict";
 const K=()=>root.KompasJournal, STORE="kompas-evidence-journal-v1";
-let host,main,resources,evidenceHost,researchHost,researchDisclosure,researchSummaryEl,researchMounted=false,researchPerson=null,state,lang="ru",selected=null,editor=null,dirty=false,depth=6,notice="",error=false,mounted=false,operation=0,formDirty=false,labMounted=false,labPerson=null;
+let host,main,resources,evidenceHost,researchHost,researchDisclosure,researchSummaryEl,researchMounted=false,researchPerson=null,searchHost,searchDisclosure,searchSummaryEl,searchMounted=false,state,lang="ru",selected=null,editor=null,dirty=false,depth=6,notice="",error=false,mounted=false,operation=0,formDirty=false,labMounted=false,labPerson=null;
 const L=(r,e)=>lang==="ru"?r:e;
 const T={
  name:["Имя / ФИО","Name"],birthDate:["Дата рождения","Birth date"],birthPlace:["Место рождения","Birth place"],deathDate:["Дата смерти","Death date"],notes:["Заметка","Notes"],role:["Роль / обозначение","Parent role"],kind:["Тип связи","Relationship type"],status:["Статус вывода","Research status"],statusReason:["Почему вы выбрали этот статус?","Why did you choose this status?"],
@@ -30,7 +30,7 @@ function allowResearchDiscard(){return !researchDirty()||root.KompasResearchUI.a
 function dataPresent(){return state&&(state.people.length||state.links.length||state.entries.length||(state.documents||[]).length||(state.tasks||[]).length||(state.hypotheses||[]).length||(state.revisions||[]).length);}
 function clearScan(){root.KompasScanViewer?.clear?.();}
 function resetLabContext(){labPerson=undefined;root.KompasEvidenceLab?.resetWorkspace?.();clearScan();}
-function resetWorkspaceContext(){resetLabContext();researchPerson=undefined;root.KompasResearchUI?.resetWorkspace?.();}
+function resetWorkspaceContext(){resetLabContext();researchPerson=undefined;root.KompasResearchUI?.resetWorkspace?.();root.KompasSearchUI?.resetWorkspace?.();}
 function focusResearch(personId,linkId=""){if(!allowCloseEditor()||!allowLabDiscard())return;editor=null;formDirty=false;renderEditor();if(researchDisclosure)researchDisclosure.open=true;root.KompasResearchUI?.focus?.({personId,linkId});researchHost?.scrollIntoView?.({block:"nearest"});}
 function focusEvidence(personId,linkId=""){if(!allowCloseEditor()||!allowResearchDiscard())return;editor=null;formDirty=false;renderEditor();root.KompasEvidenceLab?.focus?.({personId,linkId});}
 function basisText(code){const labels={missing_status_reason:["Не записано обоснование статуса.","No reason for the status is recorded."],missing_linked_document:["Нет документа, прикреплённого к этой связи в лаборатории.","No document attached to this relationship in the lab."],missing_reviewed_original:["Ни у одного прикреплённого к этой связи документа не отмечена проверка оригинала.","No document attached to this relationship is marked as original reviewed."],missing_specific_excerpt:["В привязках документа к этой связи не указана конкретная цитата или фрагмент.","No specific quote or excerpt is recorded in the attachments to this relationship."]};return labels[code]?L(...labels[code]):code;}
@@ -43,6 +43,33 @@ function getLink(id){return state.links.find(l=>l.id===id);}
 function titlePerson(id){const p=getPerson(id);return p?p.name||id:L("Неизвестно","Unknown");}
 function allowCloseEditor(){return !formDirty||root.confirm(L("Закрыть незавершённую форму? Изменения в ней будут потеряны.","Close the unfinished form? Its changes will be lost."));}
 function selectPerson(id){if(!getPerson(id)||!allowCloseEditor()||!allowLabDiscard()||!allowResearchDiscard())return false;operation++;selected=id;editor=null;formDirty=false;render();return true;}
+// Search results point to existing local records. Navigation selects a context,
+ // rather than implying an exact document or hypothesis has been opened.
+function jumpTo(target){if(!target)return;target.tabIndex=-1;target.focus?.({preventScroll:true});target.scrollIntoView?.({block:"start"});}
+function openSearchResult(result){
+ if(!result||!["people","links","entries","documents","evidence","tasks","hypotheses"].includes(result.type))return false;
+ if(!state[result.type]?.some(x=>x.id===result.id))return false;
+ const linkId=result.type==="links"?result.id:result.linkId||"";
+ const link=getLink(linkId);
+ const personId=result.type==="people"?result.id:link?.childId||result.personId||"";
+ if(personId&&getPerson(personId)){if(!selectPerson(personId))return false;}
+ else {if(!allowCloseEditor()||!allowLabDiscard()||!allowResearchDiscard())return false;operation++;editor=null;formDirty=false;renderEditor();}
+ if(result.type==="documents"||result.type==="evidence"){
+  if(!root.KompasEvidenceLab?.focus)return false;
+  evidenceHost.hidden=false;const focused=root.KompasEvidenceLab.focus({personId:getPerson(personId)?personId:"",linkId:link?.id||""})!==false;if(focused)jumpTo(result.type==="documents"?document.getElementById("ev-library")||evidenceHost:evidenceHost);return focused;
+ }
+ if(result.type==="tasks"||result.type==="hypotheses"){
+  if(!root.KompasResearchUI?.focus)return false;
+  researchDisclosure.open=true;const focused=root.KompasResearchUI.focus({personId:getPerson(personId)?personId:"",linkId:link?.id||"",tab:result.type})!==false;if(focused)jumpTo(researchHost);return focused;
+ }
+ if(!getPerson(personId))return false;
+ const target=result.type==="links"?document.getElementById("j-link-context-"+result.id):result.type==="entries"?document.getElementById("j-entry-context-"+result.id):null;
+ jumpTo(target||document.getElementById("j-person-context"));
+ return true;
+}
+function canExportSearch(){
+ if(formDirty||labDirty()||researchDirty()){setNotice(L("Сначала сохраните форму или отмените редактирование.","Save the active form or cancel editing first."),true);return false;}return true;
+}
 function change(fn){if(!allowCloseEditor()||!allowLabDiscard()||!allowResearchDiscard())return false;operation++;const old=state,oldSelected=selected;try{state=K().normalize(state);fn();state=K().normalize(state);markDirty();editor=null;formDirty=false;render();return true;}catch(e){state=old;selected=oldSelected;setNotice(codeOf(e),true);return false;}}
 function choose(items,value,opts={}){const el=node("select");if(opts.blank!==undefined){const o=node("option","",opts.blank);o.value="";el.append(o);}for(const item of items){const [val,label]=Array.isArray(item)?item:[item,tr(item)];const o=node("option","",label);o.value=val;el.append(o);}el.value=value??"";return el;}
 function field(label,control,key){const wrap=node("label","j-field");wrap.append(node("span","",label),control);if(key)control.name=key;return wrap;}
@@ -114,7 +141,7 @@ function renderEditor(){
 function treeCard(n,level=0){
  if(!n)return node("div","j-tree-empty",L("Неизвестный предок","Unknown ancestor"));
  const p=n.person||{},id=p.id;const wrap=node("div","j-tree-item");
- const card=node("div","j-tree-card"+(selected===id?" j-selected":""));const b=btn(p.name||id||L("Без имени","Unnamed"),()=>selectPerson(id),"j-person-button");
+ const card=node("div","j-tree-card"+(selected===id?" j-selected":""));const b=btn(p.name||id||L("Без имени","Unnamed"),()=>{if(selectPerson(id))jumpTo(document.getElementById("j-person-context"));},"j-person-button");
  card.append(b);if(p.birthDate||p.birthPlace)card.append(para([p.birthDate,p.birthPlace].filter(Boolean).join(" · ")));
  if(n.cycle||n.repeated||n.truncated)card.append(node("span","j-tag j-warning",n.cycle?L("Цикл","Cycle"):n.repeated?L("Повторная ветвь","Repeated ancestor"):L("Глубина ограничена","Depth limited")));
  wrap.append(card);
@@ -143,7 +170,7 @@ function renderTree(){
  sec.append(canvas,para(L("На телефоне прокручивайте дерево по горизонтали. Нажмите на имя, чтобы открыть журнал человека.","On mobile, scroll the tree sideways. Tap a name to open that person's journal.")));return sec;
 }
 function renderEntry(e){
- const box=node("article","j-entry");const head=node("div","j-entry-head");head.append(h("h4",e.sourceName||L("Запись без названия","Untitled entry")),node("span","j-tag j-outcome-"+e.outcome,tr(e.outcome)));box.append(head,para((e.checkedDate||L("Дата не указана","No date"))+" · "+titlePerson(e.personId)+(e.linkId?" · "+L("Связь: ","Link: ")+titlePerson(getLink(e.linkId)?.parentId):"")));
+ const box=node("article","j-entry");box.id="j-entry-context-"+e.id;const head=node("div","j-entry-head");head.append(h("h4",e.sourceName||L("Запись без названия","Untitled entry")),node("span","j-tag j-outcome-"+e.outcome,tr(e.outcome)));box.append(head,para((e.checkedDate||L("Дата не указана","No date"))+" · "+titlePerson(e.personId)+(e.linkId?" · "+L("Связь: ","Link: ")+titlePerson(getLink(e.linkId)?.parentId):"")));
  if(e.url){const u=String(e.url);try{const safe=K().safeURL(u);const url=safe?new URL(safe):null;if(url){const a=node("a","j-external",L("Открыть источник","Open source"));a.href=url.href;a.target="_blank";a.rel="noopener noreferrer";a.addEventListener("click",ev=>{if(!root.confirm(L("Открыть внешний сайт? Сайт получит адрес запроса и обычные сетевые данные браузера.","Open an external site? It receives the request and ordinary browser network data.")))ev.preventDefault();});box.append(a);}else box.append(para(u));}catch{box.append(para(u));}}
  const d=node("dl","j-details");
  for(const key of entryFields){if(["sourceName","checkedDate","outcome","url"].includes(key)||!e[key])continue;d.append(node("dt","",tr(key)),node("dd","",e[key]));}
@@ -151,7 +178,7 @@ function renderEntry(e){
  if(d.children.length)box.append(d);box.append(group(btn(L("Редактировать","Edit"),()=>editEntry(e.id,e.personId,e.linkId),"j-mini"),btn(L("Удалить","Delete"),()=>deleteEntry(e.id),"j-mini j-danger")));return box;
 }
 function renderContext(){
- const sec=node("section","j-panel");sec.append(h("h2",L("Исследовательский журнал","Research journal")));
+ const sec=node("section","j-panel");sec.id="j-person-context";sec.append(h("h2",L("Исследовательский журнал","Research journal")));
  if(!state.people.length){sec.append(para(L("Добавьте человека, чтобы фиксировать источники и поиски.","Add a person to record sources and searches.")));return sec;}
  if(!getPerson(selected))selected=state.rootId||state.people[0].id;
  const sel=choose(state.people.map(p=>[p.id,p.name||p.id]),selected);sel.id="j-person-select";sel.addEventListener("change",()=>{if(!selectPerson(sel.value))sel.value=selected||"";});sec.append(field(L("Выбранный человек","Selected person"),sel));
@@ -163,7 +190,7 @@ function renderContext(){
  sec.append(group(btn(L("Документы","Documents")+" ("+attached.length+")",()=>focusEvidence(p.id),"j-button j-primary","j-documents-person"),btn(L("План исследования","Research plan"),()=>focusResearch(p.id),"j-button","j-research-person")));
  sec.append(h("h3",L("Родительские утверждения","Parent assertions")));
  if(!edges.length)sec.append(para(L("Родители пока не установлены.","Parents are not yet established.")));
- for(const l of edges){const row=node("div","j-edge");row.append(h("strong",titlePerson(l.parentId)),node("span","j-tag j-status-"+(statuses.includes(l.status)?l.status:"hypothesis"),tr(l.status)),para([l.role,tr(l.kind),l.notes].filter(Boolean).join(" · ")),group(btn(L("Редактировать","Edit"),()=>editLink(l.id,p.id),"j-mini"),btn(L("Документы / доказательства","Documents / evidence")+" ("+(state.evidence||[]).filter(e=>e.linkId===l.id).length+")",()=>focusEvidence(p.id,l.id),"j-mini"),btn(L("План связи","Research this link"),()=>focusResearch(p.id,l.id),"j-mini"),btn(L("+ Источник / поиск","+ Source / search"),()=>editEntry(null,p.id,l.id),"j-mini"),btn(L("Удалить связь","Delete link"),()=>deleteLink(l.id),"j-mini j-danger")));if(l.statusReason)row.append(para(L("Обоснование: ","Reason: ")+l.statusReason));
+ for(const l of edges){const row=node("div","j-edge");row.id="j-link-context-"+l.id;row.append(h("strong",titlePerson(l.parentId)),node("span","j-tag j-status-"+(statuses.includes(l.status)?l.status:"hypothesis"),tr(l.status)),para([l.role,tr(l.kind),l.notes].filter(Boolean).join(" · ")),group(btn(L("Редактировать","Edit"),()=>editLink(l.id,p.id),"j-mini"),btn(L("Документы / доказательства","Documents / evidence")+" ("+(state.evidence||[]).filter(e=>e.linkId===l.id).length+")",()=>focusEvidence(p.id,l.id),"j-mini"),btn(L("План связи","Research this link"),()=>focusResearch(p.id,l.id),"j-mini"),btn(L("+ Источник / поиск","+ Source / search"),()=>editEntry(null,p.id,l.id),"j-mini"),btn(L("Удалить связь","Delete link"),()=>deleteLink(l.id),"j-mini j-danger")));if(l.statusReason)row.append(para(L("Обоснование: ","Reason: ")+l.statusReason));
   const warns=K().basisWarnings?.(state,l.id)||[];if(warns.length){const box=node("div","j-basis-warning");box.append(h("strong",L("Проверьте заполненность лаборатории","Review the evidence lab")),para(L("Это напоминание, а не оценка родства. Старые записи журнала могут содержать обоснование.","This is a reminder, not a judgement of kinship. Older journal entries may contain supporting information.")));for(const code of warns)box.append(para(basisText(code)));row.append(box);}sec.append(row);}
  sec.append(group(btn(L("+ Добавить родителя","+ Add parent"),()=>editLink(null,p.id),"j-button"),btn(L("+ Запись поиска","+ Research entry"),()=>editEntry(null,p.id),"j-button j-primary","j-add-entry")));
  const ep=state.entries.filter(e=>e.personId===p.id||edges.some(l=>l.id===e.linkId));
@@ -193,10 +220,11 @@ function renderToolbar(){
 }
 function render(){
  if(!main||!state)return;
- main.replaceChildren(renderToolbar(),renderTree());
+ main.replaceChildren(renderToolbar(),searchDisclosure,renderTree());
  const work=node("div","j-work-grid");work.append(renderContext());const ed=node("section","j-panel j-editor");ed.id="j-editor";ed.hidden=true;work.append(ed);main.append(work);renderEditor();
  if(evidenceHost)evidenceHost.hidden=!state.people.length&&!(state.documents||[]).length;
  if(labMounted){const context=labPerson!==selected?{personId:selected||"",linkId:""}:undefined;labPerson=selected;root.KompasEvidenceLab?.sync?.(context,lang);}
+ if(searchMounted)root.KompasSearchUI?.sync?.(lang);
  if(researchMounted){const context=researchPerson!==selected?{personId:selected||"",linkId:""}:undefined;researchPerson=selected;root.KompasResearchUI?.sync?.(context,lang);}
 
 }
@@ -208,14 +236,18 @@ function mount(element=document.getElementById("journal-root")){
  researchDisclosure=node("details","j-panel j-research-disclosure");researchDisclosure.id="journal-research";
  researchHost=node("div","j-research-root");researchHost.id="journal-research-body";
  researchSummaryEl=h("summary",L("План исследования","Research navigator"));researchDisclosure.append(researchSummaryEl,researchHost);
+ searchDisclosure=node("details","j-panel j-search-disclosure");searchDisclosure.id="journal-search";
+ searchHost=node("div","j-search-root");searchHost.id="journal-search-body";
+ searchSummaryEl=h("summary",L("Поиск и экспорт","Search and export"));searchDisclosure.append(searchSummaryEl,searchHost);
  host.replaceChildren(main,evidenceHost,researchDisclosure,resourceDetails);state=K().empty();mounted=true;render();
  if(root.KompasEvidenceLab?.mount){root.KompasEvidenceLab.mount(evidenceHost,{getState:()=>state,onMutation:labMutation,getContext:()=>({personId:selected||"",linkId:""})});labMounted=true;labPerson=selected;}
 
  if(root.KompasResearchUI?.mount){root.KompasResearchUI.mount(researchHost,{getState:()=>state,onMutation:researchMutation,getContext:()=>({personId:selected||"",linkId:""})});researchMounted=true;researchPerson=selected;}
+ if(root.KompasSearchUI?.mount){root.KompasSearchUI.mount(searchHost,{getState:()=>state,onOpen:openSearchResult,canExport:canExportSearch});searchMounted=true;root.KompasSearchUI.sync?.(lang);}else searchDisclosure.hidden=true;
  if(root.KompasResources?.mount)root.KompasResources.mount(resources,lang);
 }
 function allowLanguageChange(){if(!allowCloseEditor()||!allowLabDiscard()||!allowResearchDiscard())return false;operation++;editor=null;formDirty=false;return true;}
-function setLanguage(next){if(next!=="ru"&&next!=="en")return;if(lang===next)return;if(!allowLanguageChange())return;lang=next;if(mounted){render();const summary=resources.parentElement?.querySelector("summary");if(summary)summary.textContent=L("Источники и инструменты","Sources and tools");if(researchSummaryEl)researchSummaryEl.textContent=L("План исследования","Research navigator");if(root.KompasResources?.setLanguage)root.KompasResources.setLanguage(next);}}
+function setLanguage(next){if(next!=="ru"&&next!=="en")return;if(lang===next)return;if(!allowLanguageChange())return;lang=next;if(mounted){render();const summary=resources.parentElement?.querySelector("summary");if(summary)summary.textContent=L("Источники и инструменты","Sources and tools");if(researchSummaryEl)researchSummaryEl.textContent=L("План исследования","Research navigator");if(searchSummaryEl)searchSummaryEl.textContent=L("Поиск и экспорт","Search and export");if(root.KompasResources?.setLanguage)root.KompasResources.setLanguage(next);}}
 root.addEventListener?.("beforeunload",event=>{if(dirty||formDirty||labDirty()||researchDirty()){event.preventDefault();event.returnValue="";}});
 root.KompasJournalUI={mount,setLanguage,allowLanguageChange};
 })(globalThis);

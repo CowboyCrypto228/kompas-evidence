@@ -50,14 +50,20 @@ Reproduce from the project directory:
 ```sh
 node --test tests/*.test.cjs
 node qa/build-offline.cjs
-python3 qa/check-static.py --offline ../Kompas-Evidence-v0.6-Offline.html
+python3 qa/check-static.py --offline ../Kompas-Evidence-v0.7-Offline.html
 node qa/test-ui-mock.cjs
-node qa/test-ui-mock.cjs ../Kompas-Evidence-v0.6-Offline.html
+node qa/test-ui-mock.cjs ../Kompas-Evidence-v0.7-Offline.html
 node qa/test-journal-ui-mock.cjs
 node qa/test-evidence-ui-mock.cjs
 node qa/test-match-ui-mock.cjs
 node qa/test-research-ui-mock.cjs
-python3 qa/package.py ../Kompas-Evidence-v0.6.0.zip
+python3 qa/package.py ../Kompas-Evidence-v0.7.0.zip
 ```
 
 The package script has a strict release-file allowlist and validates ZIP CRC. It excludes workspace data, previous backups, hosting configuration, credentials, and unrelated files.
+## Search and privacy verification (v0.7)
+
+- **115/115 unit tests passing**, including the previous 102 and 13 new current-record search and privacy tests; all existing UI DOM suites plus new search UI and its integrated journal flow.
+- Checks cover literal Unicode/hostile input and bounded searches, current-record categories, pagination, related context, exclusion of checkpoint text, migration, fixed aggregate counts, CSV quoting/formula safeguards, private export consent, unsaved-form blocking, explicit navigation, replacement reset and locale. No implicit browser storage or external navigation observed in the DOM doubles.
+- Static checks verify the 16 scripts/8 styles, strict no-connect CSP, syntax, offline content hashes and common unsafe sinks. DOM doubles are not native browser or mobile-layout tests; actual browser, file chooser and download behavior require independent testing.
+

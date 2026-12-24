@@ -104,8 +104,8 @@ sandbox.window=sandbox;
 const ctx=vm.createContext(sandbox);
 if (offline) {
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
-  assert.equal(scripts.length,13);
-  for (const i of [0,1,3,12])vm.runInContext(scripts[i][1],ctx,{filename:"offline-inline-"+i+".js"});
+  assert.equal(scripts.length,16);
+  for (const i of [0,1,3,15])vm.runInContext(scripts[i][1],ctx,{filename:"offline-inline-"+i+".js"});
 } else {
   for (const file of ["core.js","demo-data.js","journal-resources.js","app.js"]) {
     vm.runInContext(fs.readFileSync(path.join(dist,file),"utf8"),ctx,{filename:file});

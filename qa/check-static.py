@@ -68,7 +68,7 @@ def verify(doc, *, offline=False):
     assert "viewport" in p.meta, "responsive viewport metadata missing"
     if offline:
         assert not p.assets, "external assets remain in single-file edition"
-        assert len(p.hashes["script"]) == 13 and len(p.hashes["style"]) == 7, p.hashes
+        assert len(p.hashes["script"]) == 16 and len(p.hashes["style"]) == 8, p.hashes
         assert len(p.csp) == 1, "offline policy missing or duplicated"
         policy = p.csp[0]
         assert "connect-src 'none'" in policy
@@ -78,8 +78,8 @@ def verify(doc, *, offline=False):
             for value in p.hashes[tag]:
                 assert value in directive, f"hash mismatch for {tag}"
     else:
-        assert set(p.assets) == {"styles.css", "app.js", "core.js", "demo-data.js", "journal-core.js", "journal-resources.js", "journal-ui.js", "journal.css", "journal-resources.css", "evidence-lab.js", "evidence-lab.css", "scan-viewer.js", "scan-viewer.css", "match.css", "match-core.js", "match-demo.js", "match-ui.js", "research-time.js", "research-ui.js", "research.css"}, p.assets
-        assert len(p.assets) == 20
+        assert set(p.assets) == {"styles.css", "app.js", "core.js", "demo-data.js", "journal-core.js", "journal-resources.js", "journal-ui.js", "journal.css", "journal-resources.css", "evidence-lab.js", "evidence-lab.css", "scan-viewer.js", "scan-viewer.css", "match.css", "match-core.js", "match-demo.js", "match-ui.js", "research-time.js", "research-ui.js", "research.css", "search-core.js", "privacy-core.js", "search-ui.js", "search.css"}, p.assets
+        assert len(p.assets) == 24
         assert len(p.csp) == 1 and "connect-src 'none'" in p.csp[0]
         assert "default-src 'none'" in p.csp[0]
     print(doc.name, "static HTML checks passed")

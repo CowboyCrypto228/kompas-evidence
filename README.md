@@ -6,7 +6,7 @@ A local, browser-based research journal and audit tool for family trees in GEDCO
 
 ## Open the application
 
-Extract this archive and open **`dist/index.html`** (or use the separately supplied single-file `Kompas-Evidence-v0.6-Offline.html`) in a modern desktop browser. Keep the other files in `dist` with it. If your mobile file viewer cannot execute local JavaScript, open the application via its hosted private copy instead.
+Extract this archive and open **`dist/index.html`** (or use the separately supplied single-file `Kompas-Evidence-v0.7-Offline.html`) in a modern desktop browser. Keep the other files in `dist` with it. If your mobile file viewer cannot execute local JavaScript, open the application via its hosted private copy instead.
 
 No installation, account, server, or API key is required for the browser application. Start with the built-in fictional demo, or select an earlier and later GEDCOM file. Confirm that both files preserve the same individual identifiers, then run the comparison.
 
@@ -55,6 +55,12 @@ Select **Change audit** to compare two GEDCOM snapshots. This does not merge the
 
 **The audit is not genealogical proof.** A citation is a pointer to a source, not a verification of the source's contents. Missing or weakly scoped citations call for further research; they do not prove that a relationship is false. The tool does not automatically contact archives, search for ancestors, authenticate documents, or automatically fix trees. See [format and limitations](docs/FORMAT.md).
 
+## Local search and exports (v0.7)
+
+In **Tree and journal**, open **Search and export** below the startup/save panel. Search people, parent assertions, research entries, documents, evidence excerpts, tasks and hypotheses by name, record ID or text. Select a category to narrow results. Matched text is shown literally; **Open context** navigates to the relevant person, evidence lab or research navigator rather than automatically editing a record. Current records only are searched, not older checkpoint contents. Search terms are not saved or sent to external services.
+
+Choose either an aggregate counts-only JSON or a private current-record CSV for one category. The aggregate does not contain identifiers or free text, but small counts can still reveal information. CSV contains private data and is not a backup; the explicit full JSON in **Save and manage** remains the complete restore format, including any saved checkpoints. The privacy inventory highlights checkpoint copies that may retain previously deleted records. Review before sharing. See [privacy and exports](docs/PRIVACY-EXPORT.md).
+
 ## Privacy and safe use
 
 Keep the original files in a private location. Details and exported reports may contain the names and references of living people. Review any report before sharing it. A hosted copy necessarily serves the application files over the web, but selected family-tree files are processed in the page itself. Use the downloadable offline copy when you need an entirely offline workflow.
@@ -72,7 +78,7 @@ node scripts/cli.cjs examples/before.ged examples/after.ged --stable-ids
 node scripts/cli.cjs examples/before.ged examples/after.ged --stable-ids --details
 node scripts/match-cli.cjs examples/match-before.ged examples/match-after.ged
 node --test tests/*.test.cjs
-node qa/build-offline.cjs Kompas-Evidence-v0.6-Offline.html
+node qa/build-offline.cjs Kompas-Evidence-v0.7-Offline.html
 ```
 
 The independent-export CLI accepts an optional reviewed `--mapping MAPPING.json` file exported by the app; without it, no matches are confirmed. `--details` reveals potentially private fields. 

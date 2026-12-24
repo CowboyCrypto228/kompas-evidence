@@ -97,3 +97,23 @@
 @media(max-width:650px){#journal-root .j-start-actions{flex-direction:column;align-items:stretch}#journal-root .j-start-actions>*{width:100%}}
 
 .j-research-disclosure{margin-block:1rem;min-width:0} .j-research-disclosure>summary{cursor:pointer;font-weight:700;padding:.35rem .15rem} .j-research-root{min-width:0;margin-top:1rem}
+
+/* v0.7: keep content width bounded while preserving the tree/scan scroll areas. */
+#journal-root .j-main{grid-template-columns:minmax(0,1fr)}
+#journal-root .j-search-disclosure,#journal-root .j-search-root,#journal-root .j-research-root,#journal-root .j-resource-root{min-width:0;max-width:100%}
+#journal-root .j-search-disclosure>summary{cursor:pointer;font-weight:700;padding:.35rem .15rem}
+#journal-root .j-search-root{margin-top:1rem}
+#journal-root .j-panel-head>*,#journal-root .j-actions>*,#journal-root .j-controls>*,#journal-root .j-details>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#journal-root .j-panel input,#journal-root .j-panel select,#journal-root .j-panel textarea{min-width:0;max-width:100%;box-sizing:border-box}
+#journal-root .j-panel h2,#journal-root .j-panel h3,#journal-root .j-panel h4,#journal-root .j-button,#journal-root .j-mini{overflow-wrap:anywhere}
+#journal-root .j-tree-scroll{max-width:100%;box-sizing:border-box;overscroll-behavior-inline:contain}
+#j-person-context,.j-edge,.j-entry{scroll-margin-top:1rem}
+@media(max-width:650px){
+ .workspace-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+ .workspace-tab{width:100%;min-height:48px;max-width:none}
+ .workspace-tab:last-child{grid-column:1/-1}
+ #journal-root .j-actions>button,#journal-root .j-actions>a{min-height:44px}
+ #journal-root .j-controls>.j-field{flex:1 1 100%}
+ #journal-root .j-tree-scroll{max-height:65vh}
+ #journal-root .j-open-file{min-width:0;max-width:100%}
+}

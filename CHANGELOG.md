@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.7.0 — 2026-12-24
+
+- Local search over seven current journal collections, with contextual navigation and bounded literal matching.
+- Counts-only sharing and data inventory, explicit private per-collection CSV export with spreadsheet-formula protection.
+- Improved mobile layout; separate warnings for current records, saved checkpoints and local data retention.
+- 115 automated tests, plus six DOM suites.
+
 ## v0.6.0 — 2026-12-24
 
 - Local research navigator with tasks, historical place/jurisdiction fields, source coverage and blockers.
