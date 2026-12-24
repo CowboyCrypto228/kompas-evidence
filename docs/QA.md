@@ -73,3 +73,9 @@ The package script has a strict release-file allowlist and validates ZIP CRC. It
 - Unified CLI synthetic smoke tests passed for version, audit, independent matching, GEDCOM import, journal validate/summary/search/timeline/CSV/migrate, and validation of the migrated JSON. A synthetic import was byte-for-byte identical after normalization and export. No real family data was used.
 - GitHub CI is configured to run the full unit suite, the six DOM suites, static and offline checks, and synthetic CLI smoke tests under Node.js 22 and 24. Only the local Node.js 24 run is claimed here; a remote CI result and native-browser/mobile testing are separate.
 - The local API and CLI do not implement remote AI, OCR, automatic archive search, proof verification or automatic tree merging. Earlier schemas and legacy command entry points remain supported. See [API/CLI](API.md) and [agent guide](AGENT-GUIDE.md).
+
+## Matching status locale correction (v1.0.1)
+
+- Independent matching success and error notices now render in the currently selected Russian/English locale, including after asynchronous reads finish. Switching language preserves the notice type, review state and manually confirmed mappings; the matching engine and source inputs are unchanged.
+- The existing matching DOM suite adds bidirectional language-switch assertions for transient feedback and asynchronous read errors. It retains mapping confirmation, refusal, rollback, literal markup and zero implicit storage/navigation coverage.
+- Final local verification on Node.js 24.24.0: **125/125 automated tests passed**, all six DOM suites passed, static source and offline checks passed with all 24 CSP asset hashes verified, and the offline audit DOM workflow passed. CLI version output is 1.0.1. No native browser, mobile or remote CI result is implied by these tests.

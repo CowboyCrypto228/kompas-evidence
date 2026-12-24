@@ -13,7 +13,7 @@ const crypto = require("node:crypto");
 
 const root = path.resolve(__dirname, "..");
 const dist = path.join(root, "dist");
-const out = path.resolve(process.argv[2] || path.join(root, "..", "Kompas-Evidence-v1.0-Offline.html"));
+const out = path.resolve(process.argv[2] || path.join(root, "..", "Kompas-Evidence-v1.0.1-Offline.html"));
 const allowedScripts = new Set(["core.js", "demo-data.js", "journal-core.js", "journal-resources.js", "scan-viewer.js", "evidence-lab.js", "journal-ui.js", "match-core.js", "match-demo.js", "match-ui.js", "research-time.js", "research-ui.js", "search-core.js", "privacy-core.js", "search-ui.js", "app.js"]);
 const allowedStyles = new Set(["styles.css", "journal.css", "journal-resources.css", "evidence-lab.css", "scan-viewer.css", "match.css", "research.css", "search.css"]);
 const scripts = [];

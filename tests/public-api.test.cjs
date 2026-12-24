@@ -39,7 +39,7 @@ function fixture(t){
 }
 test('public API requires locally without mutation or browser globals; module versions and API are stable',()=>{
  const api=require('../index.cjs'),pkg=require('../package.json');
- assert.equal(api.version,'1.0.0');assert.equal(api.version,pkg.version);
+ assert.equal(api.version,'1.0.1');assert.equal(api.version,pkg.version);
  assert.deepEqual(Object.keys(api).sort(),['version','audit','match','journal','researchTime','search','privacy'].sort());
  assert.ok(Object.isFrozen(api));
  assert.equal(api.audit,require('../dist/core.js'));assert.equal(api.match,require('../dist/match-core.js'));
@@ -53,7 +53,7 @@ test('public API requires locally without mutation or browser globals; module ve
  assert.equal(api.journal.toJSON(s),raw);
 });
 test('unified CLI help and version, invalid command/option are strict',()=>{
- assert.match(expectOk(['--help']),/audit|journal/);assert.equal(expectOk(['--version']).trim(),'1.0.0');
+ assert.match(expectOk(['--help']),/audit|journal/);assert.equal(expectOk(['--version']).trim(),'1.0.1');
  for(const args of [['audit','--help'],['match','-h'],['journal','--help'],['journal','search','--help']])assert.ok(expectOk(args).length>0);
  expectInvalid(['SYNTHETIC_FILE-invalid-command']);expectInvalid(['--SYNTHETIC_FILE-invalid-option']);
 });

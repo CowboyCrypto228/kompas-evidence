@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.0.1 — 2026-12-24
+
+- Fixed localization of independent GEDCOM matching notices when switching between Russian and English, retaining the current success or error message and manual mapping.
+- Added bidirectional locale-switch regression coverage for match feedback, including confirmation and other transient notices.
+- No change to journal schema, matching decisions, source data or privacy behavior.
+
 ## v1.0.0 — 2026-12-24
 
 - Stable, dependency-free Node module and unified local CLI for audits, independent matching and validated research journals.

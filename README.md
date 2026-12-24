@@ -6,7 +6,7 @@ A local, browser-based research journal and audit tool for family trees in GEDCO
 
 ## Open the application
 
-Extract this archive and open **`dist/index.html`** (or use the separately supplied single-file `Kompas-Evidence-v1.0-Offline.html`) in a modern desktop browser. Keep the other files in `dist` with it. If your mobile file viewer cannot execute local JavaScript, use a hosted copy of the application if available.
+Extract this archive and open **`dist/index.html`** (or use the separately supplied single-file `Kompas-Evidence-v1.0.1-Offline.html`) in a modern desktop browser. Keep the other files in `dist` with it. If your mobile file viewer cannot execute local JavaScript, use a hosted copy of the application if available.
 
 No installation, account, server, or API key is required for the browser application. Start in Tree and journal with the built-in fictional example or your own file. To compare revisions, choose Change audit, select an earlier and later GEDCOM file, and confirm that both files preserve the same individual identifiers.
 
@@ -80,7 +80,7 @@ node scripts/kompas.cjs match examples/match-before.ged examples/match-after.ged
 npm test
 npm run test:ui
 npm run check:static
-node qa/build-offline.cjs Kompas-Evidence-v1.0-Offline.html
+node qa/build-offline.cjs Kompas-Evidence-v1.0.1-Offline.html
 ```
 
 The v1.0 unified CLI also supports journal validation, summary, search, chronology, and explicitly requested private exports. A local CommonJS API is available via `require("./index.cjs")`; the older CLI entry points remain supported. See the [API and CLI reference](docs/API.md) and [agent integration guide](docs/AGENT-GUIDE.md). No AI service or archive is connected automatically.

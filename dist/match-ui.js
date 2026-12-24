@@ -2,7 +2,7 @@
 (function(root){
 "use strict";
 const K=()=>root.KompasMatch,MAX=8*1024*1024,PAGE=15;
-let host,lang="ru",mounted=false,slots={before:null,after:null},epochs={before:0,after:0},operation=0,loading={before:false,after:false},busy=false,result=null,mapping=[],selected="",query="",mode="all",page=1,manualQuery="",manualId="",report=null,reportLimit=40,notice="",bad=false;
+let host,lang="ru",mounted=false,slots={before:null,after:null},epochs={before:0,after:0},operation=0,loading={before:false,after:false},busy=false,result=null,mapping=[],selected="",query="",mode="all",page=1,manualQuery="",manualId="",report=null,reportLimit=40,notice=["",""],bad=false;
 const L=(r,e)=>lang==="ru"?r:e;
 const n=(tag,cls="",text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=String(text);return x;};
 const p=(t,cls="km-muted")=>n("p",cls,t);
@@ -14,35 +14,36 @@ const name=person=>person?.name||person?.id||L("Без имени","Unnamed");
 const find=(side,id)=>result?.[side+"People"]?.find(x=>x.id===id);
 const describe=person=>[name(person),person?.birthDate||person?.birthYear,person?.birthPlace,person?.id].filter(Boolean).join(" · ");
 const fmt=v=>new Intl.NumberFormat(lang).format(Number(v)||0);
-const err=e=>({invalid_mapping:L("Проверьте идентификаторы и уникальность сопоставления.","Check mapping IDs and uniqueness."),mapping_file_mismatch:L("Файл сопоставления относится к другим исходным файлам.","Mapping belongs to different input files."),invalid_json:L("Некорректный JSON.","Invalid JSON."),duplicate_mapping:L("Каждого человека можно сопоставить только один раз.","Each person can be mapped only once."),match_too_complex:L("Файлы слишком сложны для локального сопоставления. Попробуйте меньшие выборки.","Files are too complex for local matching. Try smaller subsets."),match_too_many_people:L("Допускается до 10 000 человек в каждом файле.","Up to 10,000 people per file are supported."),match_field_too_large:L("Поле записи превышает допустимый размер.","A record field is too large.")}[e?.code]||L("Не удалось выполнить действие. Проверьте формат файлов или выбранные пары.","Action could not be completed. Check file formats or selected pairs."));
+const errors=Object.freeze({invalid_mapping:["Проверьте идентификаторы и уникальность сопоставления.","Check mapping IDs and uniqueness."],mapping_file_mismatch:["Файл сопоставления относится к другим исходным файлам.","Mapping belongs to different input files."],invalid_json:["Некорректный JSON.","Invalid JSON."],duplicate_mapping:["Каждого человека можно сопоставить только один раз.","Each person can be mapped only once."],match_too_complex:["Файлы слишком сложны для локального сопоставления. Попробуйте меньшие выборки.","Files are too complex for local matching. Try smaller subsets."],match_too_many_people:["Допускается до 10 000 человек в каждом файле.","Up to 10,000 people per file are supported."],match_field_too_large:["Поле записи превышает допустимый размер.","A record field is too large."]});
+const err=e=>Object.hasOwn(errors,e?.code)?errors[e.code]:["Не удалось выполнить действие. Проверьте формат файлов или выбранные пары.","Action could not be completed. Check file formats or selected pairs."];
 function profileDetails(person){
  const detail=n("details","km-profile");detail.append(n("summary","",L("Все варианты в файле","All values in file")));
  for(const [key,title] of [["nameVariants",L("Имена","Names")],["birthDates",L("Даты рождения","Birth dates")],["birthPlaces",L("Места рождения","Birth places")],["uids","UID"]]){if(person?.[key]?.length)detail.append(p(title+": "+person[key].join(" · ")));}
  return detail;
 }
-function status(t,isBad=false){notice=t;bad=isBad;const x=host?.querySelector("#km-status");if(x){x.textContent=t;x.classList.toggle("km-error",isBad);}}
+function status(t,isBad=false){notice=t;bad=isBad;const x=host?.querySelector("#km-status");if(x){x.textContent=L(...notice);x.classList.toggle("km-error",isBad);x.classList.toggle("km-muted",!isBad);}}
 function clearReview(){result=null;mapping=[];selected="";page=1;manualId="";manualQuery="";report=null;reportLimit=40;query="";mode="all";}
 function guard(){return !mapping.length||root.confirm(L("Заменить исходные файлы? Текущие ручные сопоставления исчезнут из памяти. Сначала можно скачать JSON.","Replace input files? Current manually confirmed pairs will be lost. Export the mapping first if needed."));}
 function rerender(){if(!host)return;draw();}
 function invalidate(){operation++;busy=false;clearReview();}
 async function read(side,file){
- if(!file||!guard())return;invalidate();const token=++epochs[side];slots[side]=null;loading[side]=true;status("");rerender();
+ if(!file||!guard())return;invalidate();const token=++epochs[side];slots[side]=null;loading[side]=true;status(["",""]);rerender();
  try{
   if(file.size>MAX)throw new Error("size");
   const text=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
   if(token!==epochs[side])return;if(!text.trim())throw new Error("empty");slots[side]={text,name:file.name||"GEDCOM",size:file.size};
- }catch(_){if(token===epochs[side])status(L("Не удалось прочитать файл UTF-8 (до 8 МиБ).","Could not read UTF-8 file (up to 8 MiB)."),true);}
+ }catch(_){if(token===epochs[side])status(["Не удалось прочитать файл UTF-8 (до 8 МиБ).","Could not read UTF-8 file (up to 8 MiB)."],true);}
  finally{if(token===epochs[side]){loading[side]=false;rerender();}}
 }
-function clear(){if(!guard())return;invalidate();for(const side of ["before","after"]){epochs[side]++;slots[side]=null;loading[side]=false;}status(L("Файлы и сопоставление очищены.","Files and mapping cleared."));rerender();}
-function demo(){if(!guard())return;const d=root.KompasMatchDemo;if(!d||typeof d.before!=="string"||typeof d.after!=="string"){status(L("Пример недоступен.","Example unavailable."),true);return;}invalidate();for(const side of ["before","after"]){epochs[side]++;loading[side]=false;slots[side]={text:d[side],name:side+".example.ged",size:new TextEncoder().encode(d[side]).length};}rerender();analyze();}
+function clear(){if(!guard())return;invalidate();for(const side of ["before","after"]){epochs[side]++;slots[side]=null;loading[side]=false;}status(["Файлы и сопоставление очищены.","Files and mapping cleared."]);rerender();}
+function demo(){if(!guard())return;const d=root.KompasMatchDemo;if(!d||typeof d.before!=="string"||typeof d.after!=="string"){status(["Пример недоступен.","Example unavailable."],true);return;}invalidate();for(const side of ["before","after"]){epochs[side]++;loading[side]=false;slots[side]={text:d[side],name:side+".example.ged",size:new TextEncoder().encode(d[side]).length};}rerender();analyze();}
 async function analyze(){
  if(busy||!slots.before||!slots.after||loading.before||loading.after)return;
  if(result&&!guard())return;
- const op=++operation;clearReview();busy=true;status(L("Ищем варианты сопоставления локально…","Finding candidate matches locally…"));rerender();
+ const op=++operation;clearReview();busy=true;status(["Ищем варианты сопоставления локально…","Finding candidate matches locally…"]);rerender();
  await new Promise(resolve=>setTimeout(resolve,30));
  if(op!==operation)return;
- try{result=K().analyze(slots.before.text,slots.after.text);selected=result.beforePeople?.[0]?.id||"";status(L("Готово. Ни одна пара не выбрана автоматически.","Ready. No pair has been selected automatically."));}
+ try{result=K().analyze(slots.before.text,slots.after.text);selected=result.beforePeople?.[0]?.id||"";status(["Готово. Ни одна пара не выбрана автоматически.","Ready. No pair has been selected automatically."]);}
  catch(e){status(err(e),true);}
  finally{if(op===operation){busy=false;rerender();}}
 }
@@ -52,25 +53,25 @@ function fileBox(side,title){
  card.append(n("h3","",title),p(loading[side]?L("Читаем…","Reading…"):slots[side]?.name||L("Файл не выбран","No file selected")),input,b(L("Выбрать GEDCOM","Choose GEDCOM"),()=>input.click(),"km-"+side+"-choose"));return card;
 }
 function download(filename,data){
- try{const url=URL.createObjectURL(new Blob([typeof data==="string"?data:JSON.stringify(data,null,2)],{type:"application/json;charset=utf-8"}));const a=n("a");a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),12000);status(L("Файл подготовлен к скачиванию.","Download prepared."));}
- catch(_){status(L("Не удалось скачать файл.","Could not download file."),true);}
+ try{const url=URL.createObjectURL(new Blob([typeof data==="string"?data:JSON.stringify(data,null,2)],{type:"application/json;charset=utf-8"}));const a=n("a");a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),12000);status(["Файл подготовлен к скачиванию.","Download prepared."]);}
+ catch(_){status(["Не удалось скачать файл.","Could not download file."],true);}
 }
 function exportMap(){if(!result)return;if(!root.confirm(L("Скачать приватное сопоставление? JSON содержит идентификаторы записей и контрольные отпечатки файлов. Храните его вместе с соответствующими файлами.","Download private mapping? JSON includes record IDs and file check signatures. Keep it with the corresponding files.")))return;try{download("kompas-mapping.json",K().exportMapping(result,mapping));}catch(e){status(err(e),true);}}
 async function importMap(file){
  if(!file||!result)return;if(mapping.length&&!root.confirm(L("Заменить текущее сопоставление?","Replace the current mapping?")))return;
  const op=++operation,current=result;
- try{if(file.size>MAX)throw new Error("size");const t=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());if(op!==operation||current!==result)return;const next=K().importMapping(result,t);mapping=next;report=null;status(L("Сопоставление восстановлено. Проверьте пары вручную.","Mapping restored. Review confirmed pairs manually."));rerender();}
+ try{if(file.size>MAX)throw new Error("size");const t=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());if(op!==operation||current!==result)return;const next=K().importMapping(result,t);mapping=next;report=null;status(["Сопоставление восстановлено. Проверьте пары вручную.","Mapping restored. Review confirmed pairs manually."]);rerender();}
  catch(e){if(op===operation)status(err(e),true);}
 }
 function mappingChange(beforeId,afterId){
  const before=find("before",beforeId),after=find("after",afterId);if(!before||!after)return;
  const occupied=mapping.find(x=>x.afterId===afterId&&x.beforeId!==beforeId);
- if(occupied){status(L("Этот человек уже сопоставлен с другой записью. Сначала отмените ту пару.","That person is already matched to another record. Revoke that pair first."),true);return;}
+ if(occupied){status(["Этот человек уже сопоставлен с другой записью. Сначала отмените ту пару.","That person is already matched to another record. Revoke that pair first."],true);return;}
  if(!root.confirm(L("Подтвердить, что это один человек?\n","Confirm that these are the same person?\n")+describe(before)+"\n"+describe(after)))return;
- try{const next=K().validateMapping(result,[...mapping.filter(x=>x.beforeId!==beforeId),{beforeId,afterId}]);mapping=next;operation++;report=null;reportLimit=40;status(L("Пара подтверждена пользователем. Это не доказывает родство.","Pair confirmed by user. This does not prove kinship."));rerender();}
+ try{const next=K().validateMapping(result,[...mapping.filter(x=>x.beforeId!==beforeId),{beforeId,afterId}]);mapping=next;operation++;report=null;reportLimit=40;status(["Пара подтверждена пользователем. Это не доказывает родство.","Pair confirmed by user. This does not prove kinship."]);rerender();}
  catch(e){status(err(e),true);}
 }
-function revoke(beforeId){mapping=mapping.filter(x=>x.beforeId!==beforeId);operation++;report=null;status(L("Сопоставление отменено.","Match revoked."));rerender();}
+function revoke(beforeId){mapping=mapping.filter(x=>x.beforeId!==beforeId);operation++;report=null;status(["Сопоставление отменено.","Match revoked."]);rerender();}
 const codes={
  shared_uid:["Совпадает UID","Shared UID"],exact_name:["Совпадает написание имени","Exact name match"],normalized_name:["Совпадает нормализованное имя","Normalized name match"],same_name_tokens:["Совпадают части имени","Same name tokens"],shared_name_token:["Общая часть имени","Shared name token"],exact_birth_date:["Совпадает дата рождения","Exact birth date"],same_birth_year:["Совпадает год рождения","Same birth year"],near_birth_year:["Близкие годы рождения","Nearby birth years"],same_birth_place:["Совпадает место рождения","Same birth place"],shared_relative_name:["Совпадает имя родственника","Shared relative name"],conflicting_uid:["Разные UID","Conflicting UIDs"],conflicting_birth_year:["Разные годы рождения","Conflicting birth years"],conflicting_birth_date:["Разные даты рождения","Conflicting birth dates"],different_birth_place:["Разные места рождения","Different birth places"]
 };
@@ -133,7 +134,7 @@ function draw(){
  const files=n("div","km-file-grid");files.append(fileBox("before",L("Первый файл","First file")),fileBox("after",L("Второй файл","Second file")));intro.append(files);
  const run=b(L("Найти возможные совпадения","Find possible matches"),analyze,"km-analyze","km-button km-primary");run.disabled=busy||!slots.before||!slots.after||loading.before||loading.after;
  intro.append(actions(run,b(L("Вымышленный пример","Fictional example"),demo,"km-demo"),b(L("Очистить","Clear"),clear,"km-clear")));
- const note=n("p",bad?"km-error":"km-muted",notice);note.id="km-status";note.setAttribute("role","status");note.setAttribute("aria-live","polite");intro.append(note);host.append(intro);
+ const note=n("p",bad?"km-error":"km-muted",L(...notice));note.id="km-status";note.setAttribute("role","status");note.setAttribute("aria-live","polite");intro.append(note);host.append(intro);
  if(!result)return;
  if(result.metadata?.truncatedBefore||result.metadata?.skippedBlocks)host.append(p(L("Некоторые предложения ограничены по объёму. Это не исключает другие возможные совпадения; доступен ручной выбор.","Some suggestions were limited for performance. Other matches are still possible; manual selection is available.")));
  if((result.issues||[]).length)host.append(p(L("Предупреждения о структуре входных файлов: ","Input structure warnings: ")+fmt(result.issues.length)+L(". Проверьте исходные файлы."," . Review the original files.")));
