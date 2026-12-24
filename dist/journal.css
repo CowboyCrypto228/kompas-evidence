@@ -117,3 +117,20 @@
  #journal-root .j-tree-scroll{max-height:65vh}
  #journal-root .j-open-file{min-width:0;max-width:100%}
 }
+
+/* Keep focused record targets and scrollable ancestry visible to keyboard users. */
+#journal-root .j-tree-scroll:focus-visible{outline:3px solid #0b675c;outline-offset:3px}
+#journal-root .j-tree-card .j-person-button:focus-visible{outline-offset:1px}
+#journal-root [tabindex="-1"]:focus-visible{outline:3px solid #0b675c;outline-offset:3px}
+#journal-root .j-panel,#journal-root .j-entry-head,#journal-root .j-details{overflow-wrap:anywhere}
+#journal-root .j-link-status,#journal-root .j-tree-card{max-inline-size:210px}
+#journal-root .j-unknown{color:#435f55}
+#journal-root .j-field>span,#journal-root .j-details dt{overflow-wrap:anywhere}
+@media(max-width:650px){
+ #journal-root .j-person-button,#journal-root .j-link-status .j-mini,#journal-root .j-mini{min-height:44px}
+ #journal-root .j-search-disclosure>summary,#journal-root .j-research-disclosure>summary,#journal-root .j-advanced>summary,#journal-root .j-storage>summary,#journal-root .j-resources-disclosure>summary{min-height:44px;padding-block:10px}
+ #journal-root .j-tree-scroll{overscroll-behavior-inline:contain}
+}
+@media(forced-colors:active){
+ #journal-root .j-tree-card.j-selected{outline:3px solid Highlight}
+}

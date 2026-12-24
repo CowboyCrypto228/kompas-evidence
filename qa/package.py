@@ -12,6 +12,7 @@ args = parser.parse_args()
 required = {
     "README.md", "README.ru.md", ".gitignore", ".github/workflows/test.yml",
     "package.json", "LICENSE", "ROADMAP.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md",
+    "index.cjs", "scripts/kompas.cjs", "tests/public-api.test.cjs", "docs/API.md", "docs/AGENT-GUIDE.md",
     "dist/search-core.js", "dist/privacy-core.js", "dist/search-ui.js", "dist/search.css",
     "tests/search-privacy.test.cjs", "qa/test-search-ui-mock.cjs", "docs/PRIVACY-EXPORT.md",
     "dist/research-time.js", "dist/research-ui.js", "dist/research.css",
@@ -42,7 +43,9 @@ for name in allowed:
 with ZipFile(args.output, "w", compression=ZIP_DEFLATED, compresslevel=9) as zip_file:
     for name in allowed:
         info = ZipInfo("kompas-evidence-app/" + name, (2026, 12, 24, 0, 0, 0))
-        info.external_attr = 0o644 << 16
+        info.create_system = 3
+        mode = 0o100755 if name in {"scripts/kompas.cjs", "scripts/cli.cjs", "scripts/match-cli.cjs"} else 0o100644
+        info.external_attr = mode << 16
         info.compress_type = ZIP_DEFLATED
         zip_file.writestr(info, (ROOT / name).read_bytes(), compress_type=ZIP_DEFLATED, compresslevel=9)
 with ZipFile(args.output, "r") as zip_file:

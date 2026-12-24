@@ -28,7 +28,7 @@ function errorText(e){const txt=e?.message;return typeof txt==="string"&&txt.len
 function hasUnsaved(){return !!(dirty&&!committing);}
 function resetDraft(){draft=null;dirty=false;duplicateId=null;}
 function allowDiscard(){if(!hasUnsaved())return true;if(!root.confirm(L("Закрыть незавершённую форму документа? Несохранённые изменения будут потеряны.","Discard unsaved document form changes?")))return false;resetDraft();if(pending){ctx=context(pending);pending=null;}render();return true;}
-function newDraft(type,data,id){if(!allowDiscard())return;draft={type,id:id||"",data:{...data}};dirty=false;duplicateId=null;render();main.querySelector("#ev-editor")?.scrollIntoView({block:"nearest",behavior:"smooth"});}
+function newDraft(type,data,id){if(!allowDiscard())return;draft={type,id:id||"",data:{...data}};dirty=false;duplicateId=null;render();main.querySelector("#ev-editor")?.scrollIntoView({block:"nearest",behavior:"auto"});}
 function startDoc(id){const existing=id?doc(id):null;if(id&&!existing)return;newDraft("document",existing||{title:"",originalStatus:"not_reviewed"},id);}
 function startEvidence(docId,id){const existing=id?list("evidence").find(x=>x.id===id):null;if(!doc(docId)||id&&!existing)return;newDraft("evidence",existing||{documentId:docId,...ctx},id);}
 function commit(fn){committing=true;try{const r=opts.onMutation(fn);if(r===false)throw new Error(L("Изменение отменено. Данные формы сохранены.","Change canceled. Draft retained."));return true;}finally{committing=false;}}
@@ -82,7 +82,7 @@ function renderEditor(){
    resetDraft();setContextAfter();setNotice(L("Сохранено в текущем журнале. Экспортируйте JSON или сохраните локально.","Saved in the current journal. Export JSON or save locally."));
    if(addedId&&(ctx.personId||ctx.linkId)){draft={type:"evidence",id:"",data:{documentId:addedId,...ctx}};}
    render();
-   if(draft)main.querySelector("#ev-editor")?.scrollIntoView({block:"nearest",behavior:"smooth"});
+   if(draft)main.querySelector("#ev-editor")?.scrollIntoView({block:"nearest",behavior:"auto"});
   }catch(e){setNotice(errorText(e),true);}
  });
  if(duplicateId&&doc(duplicateId))box.append(p(L("Найдено: ","Found: ")+doc(duplicateId).title,"ev-warning"),btn(L("Использовать существующий документ","Reuse existing document"),()=>{const existingId=duplicateId;resetDraft();setContextAfter();startEvidence(existingId);},"ev-btn"));
@@ -132,7 +132,7 @@ function render(){
 }
 function mount(target,options){if(!target||!options?.getState||!options?.onMutation)return;container=target;opts=options;ctx=context(options.getContext?.());main=el("div","ev-main");viewer=el("div","ev-viewer-host");viewer.id="evidence-scan-viewer";container.classList.add("evidence-lab");container.replaceChildren(main,viewer);render();if(root.KompasScanViewer?.mount)root.KompasScanViewer.mount(viewer,lang);}
 function sync(next,language){if(!container)return;if(language==="ru"||language==="en"){lang=language;root.KompasScanViewer?.setLanguage?.(lang);}let c=context(next===undefined?ctx:next);if(next===undefined&&(!c.personId&&!c.linkId||ctx.linkId&&!c.linkId))c=context(opts.getContext?.());if(committing){if(!same(c,ctx))pending=c;return;}if(dirty){if(same(c,ctx))pending=null;else pending=c;return;}if(!same(c,ctx)){resetDraft();attachedLimit=40;}ctx=c;pending=null;render();}
-function focus(next){if(!container)return false;const c=context(next);if(!same(c,ctx)){if(!allowDiscard())return false;resetDraft();attachedLimit=40;}ctx=c;pending=null;render();container.scrollIntoView?.({behavior:"smooth",block:"start"});return true;}
+function focus(next){if(!container)return false;const c=context(next);if(!same(c,ctx)){if(!allowDiscard())return false;resetDraft();attachedLimit=40;}ctx=c;pending=null;render();container.scrollIntoView?.({behavior:"auto",block:"start"});return true;}
 function setLanguage(next){if(next!=="ru"&&next!=="en")return;if(next!==lang){if(dirty&&!allowDiscard())return;lang=next;root.KompasScanViewer?.setLanguage?.(lang);render();}}
 function resetWorkspace(){resetDraft();pending=null;ctx={personId:"",linkId:""};filter="";limit=40;attachedLimit=40;notice="";bad=false;if(container)render();}
 root.KompasEvidenceLab={mount,sync,focus,hasUnsaved,allowDiscard,setLanguage,resetWorkspace};

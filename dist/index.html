@@ -51,7 +51,7 @@
     <button class="workspace-tab" type="button" id="audit-tab" aria-controls="main" aria-pressed="false">Проверка изменений</button>
     <button class="workspace-tab" type="button" id="match-tab" aria-controls="match-root" aria-pressed="false">Сопоставление</button>
   </nav>
-  <main id="main" class="container" hidden>
+  <main id="main" class="container" tabindex="-1" hidden>
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
         <span class="eyebrow" data-i18n="heroEye">ПРОВЕРКА · СРАВНЕНИЕ · ИСТОЧНИКИ</span>
@@ -157,8 +157,8 @@
       </div></details>
     </section>
   </main>
-  <section id="journal-root" class="container" aria-label="Дерево и журнал"></section>
-  <section id="match-root" class="container" aria-label="Сопоставление" hidden></section>
-  <footer class="footer"><span>Kompas Evidence <span class="version">v0.7</span></span><span data-i18n="footer">Локальный инструмент исследователя · Не изменяет GEDCOM</span></footer>
+  <main id="journal-root" class="container" tabindex="-1" aria-label="Дерево и журнал"></main>
+  <main id="match-root" class="container" tabindex="-1" aria-label="Сопоставление" hidden></main>
+  <footer class="footer"><span>Kompas Evidence <span class="version">v1.0</span></span><span data-i18n="footer">Локальный инструмент исследователя · Не изменяет GEDCOM</span></footer>
 </body>
 </html>

@@ -184,7 +184,7 @@
       if(!window.KompasCore || typeof KompasCore.audit!=="function")throw new Error("missing engine");
       const next=KompasCore.audit(slots.before.text,slots.after.text,{stableIds:true});
       if(op!==operation)return;
-      result=next;drawResults();$("results").hidden=false;$("results-title").focus({preventScroll:true});$("results").scrollIntoView({block:"start",behavior:"smooth"});
+      result=next;drawResults();$("results").hidden=false;$("results-title").focus({preventScroll:true});$("results").scrollIntoView({block:"start",behavior:"auto"});
     }catch(error){
       // Do not display arbitrary exceptions or input content. Only map known safe error codes.
       if(op===operation){

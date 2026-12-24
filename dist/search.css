@@ -21,3 +21,7 @@
 .ks-open{justify-self:start}
 #ks-status:empty{display:none}
 @media(max-width:620px){.ksx-search-form{grid-template-columns:minmax(0,1fr)}.ksx-actions{align-items:stretch}.ksx-actions .ksx-field{flex:1 1 100%}.ksx-search-form .ksx-button{width:100%}.ksx-panel{padding:.75rem}.ksx-result-head{align-items:flex-start}}
+
+.ksx-panel,.ksx-result,.ksx-export-card{grid-template-columns:minmax(0,1fr)}
+.ksx-actions>*,.ksx-result-head>*{min-width:0;max-width:100%}
+.ksx-badge,.ksx-field{overflow-wrap:anywhere}

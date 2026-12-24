@@ -3,7 +3,7 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  audit:
+  offline-tests:
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -14,6 +14,27 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - name: Core and CLI tests
-        run: node --test tests/*.test.cjs
-      - name: Synthetic example
-        run: node scripts/cli.cjs examples/before.ged examples/after.ged --stable-ids
+        run: npm test
+      - name: UI state-flow test doubles
+        run: npm run test:ui
+      - name: Static checks and offline assembly
+        run: |
+          python3 qa/check-static.py
+          node qa/build-offline.cjs "$RUNNER_TEMP/kompas-offline.html"
+          python3 qa/check-static.py --offline "$RUNNER_TEMP/kompas-offline.html"
+          node qa/test-ui-mock.cjs "$RUNNER_TEMP/kompas-offline.html"
+      - name: Unified CLI synthetic examples
+        run: |
+          node scripts/kompas.cjs --version
+          node scripts/kompas.cjs audit examples/before.ged examples/after.ged --stable-ids
+          node scripts/kompas.cjs match examples/match-before.ged examples/match-after.ged
+          node -e 'const fs = require("node:fs"); const api = require("./index.cjs"); fs.writeFileSync(process.argv[1],api.journal.toJSON(api.journal.demo()));' "$RUNNER_TEMP/kompas-journal.json"
+          node scripts/kompas.cjs journal validate "$RUNNER_TEMP/kompas-journal.json"
+          node scripts/kompas.cjs journal summary "$RUNNER_TEMP/kompas-journal.json"
+          node scripts/kompas.cjs journal search "$RUNNER_TEMP/kompas-journal.json" --query Fictional
+          node scripts/kompas.cjs journal timeline "$RUNNER_TEMP/kompas-journal.json"
+          node scripts/kompas.cjs journal csv "$RUNNER_TEMP/kompas-journal.json" --type people --details > "$RUNNER_TEMP/kompas-people.csv"
+          node scripts/kompas.cjs journal migrate "$RUNNER_TEMP/kompas-journal.json" --details > "$RUNNER_TEMP/kompas-journal-migrated.json"
+          node scripts/kompas.cjs journal validate "$RUNNER_TEMP/kompas-journal-migrated.json"
+          node scripts/kompas.cjs journal import-gedcom examples/after.ged --details > "$RUNNER_TEMP/kompas-gedcom-import.json"
+          node scripts/kompas.cjs journal validate "$RUNNER_TEMP/kompas-gedcom-import.json"

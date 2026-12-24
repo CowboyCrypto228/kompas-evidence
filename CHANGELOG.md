@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.0.0 — 2026-12-24
+
+- Stable, dependency-free Node module and unified local CLI for audits, independent matching and validated research journals.
+- Counts-only CLI defaults; explicit detailed output for record-level search, timeline, CSV, migration and GEDCOM import.
+- Local developer and agent workflow documentation, runnable fictional examples and preserved legacy CLI entry points.
+- Keyboard focus, mobile controls and long-record layout improvements; reduced-motion preference applies across workspaces.
+- Expanded Node 22/24 CI workflow with all core, DOM-model, static and one-file build checks.
+- 125 automated tests and six DOM suites passed locally. Native browser and assistive-technology verification are separate.
+
 ## v0.7.0 — 2026-12-24
 
 - Local search over seven current journal collections, with contextual navigation and bounded literal matching.

@@ -224,3 +224,37 @@ p{color:var(--muted)}
 .citation-progress.unscoped::-webkit-progress-value{background:#d9ac68}.citation-progress.unscoped::-moz-progress-bar{background:#d9ac68}
 .citation-progress.none::-webkit-progress-value{background:#e8a780}.citation-progress.none::-moz-progress-bar{background:#e8a780}
 .file-card.drag-over{border-color:#0d7567;background:#e5f5ed;box-shadow:0 0 0 3px rgba(16,107,96,.12)}
+
+/* v1.0 accessibility and resilient narrow-screen layout.
+   Do not clip the page globally: only intended visual workspaces scroll. */
+:focus-visible{outline:3px solid #0b675c;outline-offset:3px}
+textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid #0b675c;outline-offset:3px}
+.language button:focus-visible{outline-color:#fff;box-shadow:0 0 0 1px #123b35}
+.relation>summary:focus-visible{outline-offset:-4px}
+.button,.file-select,.workspace-tab{max-width:100%;overflow-wrap:anywhere}
+.panel-heading>*,.file-heading>*,.export-option>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.rel-content,.rel-info,.warning-list,.technical-content,.issue{min-width:0;overflow-wrap:anywhere}
+.rel-content{grid-template-columns:minmax(0,1fr)}
+.filters>*{min-width:0}
+.export-grid,.file-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.footer{color:#4a635b;overflow-wrap:anywhere}
+@media(max-width:600px){
+  .topbar{flex-wrap:wrap;gap:.5rem}
+  .language button,.button.small,.panel-heading .button{min-height:44px}
+  .brand strong{white-space:normal}
+  .header-right{margin-left:auto}
+  .file-grid,.export-grid{grid-template-columns:minmax(0,1fr)}
+  .check-label,.warn-filter{min-height:44px;align-items:center}
+  .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:360px){
+  .filters{grid-template-columns:minmax(0,1fr)}
+  .panel{padding:12px}
+  .citation-bar{grid-template-columns:minmax(0,1fr) minmax(30px,.6fr) 28px}
+  .file-info{flex-wrap:wrap}
+}
+@media(forced-colors:active){
+  :focus-visible{outline-color:Highlight!important}
+  .workspace-tab[aria-pressed="true"],.language button[aria-pressed="true"]{border:2px solid Highlight}
+  .file-card.selected{border:2px solid Highlight}
+}

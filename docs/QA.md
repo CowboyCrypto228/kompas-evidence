@@ -1,4 +1,4 @@
-# QA notes — Kompas Evidence v0.5
+# QA notes — Kompas Evidence
 
 All automated checks below use fictional records. No real family files, research logs or credentials are included in the application or source archive.
 
@@ -45,19 +45,16 @@ The independent matcher has a separate workspace. The audit and journal retain t
 
 Static verification checks thirteen scripts and seven stylesheets, and their twenty exact offline CSP hashes. The DOM mocks are controlled execution test doubles, not proof of actual browser layout, operating-system dialogs or native file behavior.
 
-Reproduce from the project directory:
+To reproduce the current release checks without replacing earlier release artifacts:
 
 ```sh
-node --test tests/*.test.cjs
-node qa/build-offline.cjs
-python3 qa/check-static.py --offline ../Kompas-Evidence-v0.7-Offline.html
-node qa/test-ui-mock.cjs
-node qa/test-ui-mock.cjs ../Kompas-Evidence-v0.7-Offline.html
-node qa/test-journal-ui-mock.cjs
-node qa/test-evidence-ui-mock.cjs
-node qa/test-match-ui-mock.cjs
-node qa/test-research-ui-mock.cjs
-python3 qa/package.py ../Kompas-Evidence-v0.7.0.zip
+checkdir="$(mktemp -d)"
+npm test
+npm run test:ui
+node qa/build-offline.cjs "$checkdir/Kompas-Evidence-Offline.html"
+python3 qa/check-static.py --offline "$checkdir/Kompas-Evidence-Offline.html"
+node qa/test-ui-mock.cjs "$checkdir/Kompas-Evidence-Offline.html"
+python3 qa/package.py "$checkdir/Kompas-Evidence.zip"
 ```
 
 The package script has a strict release-file allowlist and validates ZIP CRC. It excludes workspace data, previous backups, hosting configuration, credentials, and unrelated files.
@@ -67,3 +64,12 @@ The package script has a strict release-file allowlist and validates ZIP CRC. It
 - Checks cover literal Unicode/hostile input and bounded searches, current-record categories, pagination, related context, exclusion of checkpoint text, migration, fixed aggregate counts, CSV quoting/formula safeguards, private export consent, unsaved-form blocking, explicit navigation, replacement reset and locale. No implicit browser storage or external navigation observed in the DOM doubles.
 - Static checks verify the 16 scripts/8 styles, strict no-connect CSP, syntax, offline content hashes and common unsafe sinks. DOM doubles are not native browser or mobile-layout tests; actual browser, file chooser and download behavior require independent testing.
 
+## Stable local API and unified CLI verification (v1.0)
+
+- Final local verification on **Node.js 24.24.0**: **125/125 automated tests passed** (115 earlier tests plus 10 public API/CLI tests), with no failures, skips or cancellations.
+- The new tests cover the package entry point and version, stable-ID opt-in and independent mapping behavior, journal schema validation/migration, aggregate privacy, explicit detailed search/CSV/JSON output, checkpoint/status retention, search pagination, strict options, malformed UTF-8/JSON, file-type and size limits, private/error output boundaries, and supported GEDCOM import without modifying the input. The boundary-sized journal serialization roundtrip is included.
+- All six DOM test-double suites and the original audit workflow in the single-file offline HTML passed. Three workspace main landmarks have keyboard-accessible skip targets; UI changes improve focus indicators, reduced-motion handling, touch targets and long-text wrapping. The test doubles exercise behavior, not real device layout, browser-native file dialogs, screen readers or WCAG conformance.
+- Static validation passed for all 16 scripts and eight stylesheets; all 24 offline CSP hashes matched the inlined assets. The CSP prohibits network connections. These checks are not a formal proof of isolation.
+- Unified CLI synthetic smoke tests passed for version, audit, independent matching, GEDCOM import, journal validate/summary/search/timeline/CSV/migrate, and validation of the migrated JSON. A synthetic import was byte-for-byte identical after normalization and export. No real family data was used.
+- GitHub CI is configured to run the full unit suite, the six DOM suites, static and offline checks, and synthetic CLI smoke tests under Node.js 22 and 24. Only the local Node.js 24 run is claimed here; a remote CI result and native-browser/mobile testing are separate.
+- The local API and CLI do not implement remote AI, OCR, automatic archive search, proof verification or automatic tree merging. Earlier schemas and legacy command entry points remain supported. See [API/CLI](API.md) and [agent guide](AGENT-GUIDE.md).

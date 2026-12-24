@@ -77,7 +77,7 @@ function inputField(key,value="",required=false){let c;if(key==="kind")c=choose(
  c.required=required;return field(tr(key),c,key);
 }
 function readForm(form){const values={};for(const e of form.querySelectorAll("input[name],textarea[name],select[name]"))values[e.name]=e.value.trim();return values;}
-function openEdit(spec){if(!allowCloseEditor()||!allowLabDiscard()||!allowResearchDiscard())return;operation++;editor=spec;formDirty=false;renderEditor();main.querySelector("#j-editor")?.scrollIntoView({block:"nearest",behavior:"smooth"});}
+function openEdit(spec){if(!allowCloseEditor()||!allowLabDiscard()||!allowResearchDiscard())return;operation++;editor=spec;formDirty=false;renderEditor();main.querySelector("#j-editor")?.scrollIntoView({block:"nearest",behavior:"auto"});}
 function editPerson(id){openEdit({type:"person",id});}
 function editLink(id,childId){openEdit({type:"link",id,childId});}
 function editEntry(id,personId,linkId){openEdit({type:"entry",id,personId,linkId});}

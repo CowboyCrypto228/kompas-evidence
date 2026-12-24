@@ -6,9 +6,9 @@ A local, browser-based research journal and audit tool for family trees in GEDCO
 
 ## Open the application
 
-Extract this archive and open **`dist/index.html`** (or use the separately supplied single-file `Kompas-Evidence-v0.7-Offline.html`) in a modern desktop browser. Keep the other files in `dist` with it. If your mobile file viewer cannot execute local JavaScript, open the application via its hosted private copy instead.
+Extract this archive and open **`dist/index.html`** (or use the separately supplied single-file `Kompas-Evidence-v1.0-Offline.html`) in a modern desktop browser. Keep the other files in `dist` with it. If your mobile file viewer cannot execute local JavaScript, use a hosted copy of the application if available.
 
-No installation, account, server, or API key is required for the browser application. Start with the built-in fictional demo, or select an earlier and later GEDCOM file. Confirm that both files preserve the same individual identifiers, then run the comparison.
+No installation, account, server, or API key is required for the browser application. Start in Tree and journal with the built-in fictional example or your own file. To compare revisions, choose Change audit, select an earlier and later GEDCOM file, and confirm that both files preserve the same individual identifiers.
 
 **Change audit** compares records by their GEDCOM cross-reference IDs. Do not use stable-ID audit when exports may have different IDs; use the separate **Identity matching** workspace instead. It never automatically merges people. The web interface accepts UTF-8 GEDCOM text files up to 8 MiB each; the CLI accepts up to 20 MiB, with additional core limits for decoded text and complex tree structure.
 
@@ -39,7 +39,7 @@ Create up to five manual checkpoints to retain earlier versions of your journal.
 
 ## Documents and evidence
 
-Create a document once in the local document library, then link specific excerpts to one or more people or relationships. Keep citations, relevant fragments, arguments, transcription and translation separate from the document's source metadata. Original-review status and relationship status are chosen by the researcher; no automatic verification is performed. Previously confirmed links that lack recorded justification or linked evidence remain unchanged and display a review warning. Version 1 and version 2 journal JSON import into version 3 without dropping prior records or statuses.
+Create a document once in the local document library, then link specific excerpts to one or more people or relationships. Keep citations, relevant fragments, arguments, transcription and translation separate from the document's source metadata. Original-review status and relationship status are chosen by the researcher; no automatic verification is performed. Previously confirmed links that lack recorded justification or linked evidence remain unchanged and display a review warning. Version 1 and version 2 journal JSON import into version 3 without dropping supported prior records or statuses.
 
 A local scan viewer opens supported image files in the browser with zoom, rotation and contrast controls. The image is temporary and is **not included** in local storage or journal JSON. Keep the original file separately and reopen as needed. PDF viewing depends on the browser; there is no OCR/HTR.
 
@@ -71,15 +71,19 @@ The built-in examples are fictional. Do not commit real personal data into a pub
 
 The web app is buildless: its source is in `dist/`. No package manager or third-party application runtime is needed. The `examples/` directory contains the same synthetic demonstration data used by the application.
 
-To use the optional command-line interface (modern Node.js required):
+To use the optional command-line interface (Node.js 22 or newer required):
 
 ```sh
-node scripts/cli.cjs examples/before.ged examples/after.ged --stable-ids
-node scripts/cli.cjs examples/before.ged examples/after.ged --stable-ids --details
-node scripts/match-cli.cjs examples/match-before.ged examples/match-after.ged
-node --test tests/*.test.cjs
-node qa/build-offline.cjs Kompas-Evidence-v0.7-Offline.html
+node scripts/kompas.cjs --help
+node scripts/kompas.cjs audit examples/before.ged examples/after.ged --stable-ids
+node scripts/kompas.cjs match examples/match-before.ged examples/match-after.ged
+npm test
+npm run test:ui
+npm run check:static
+node qa/build-offline.cjs Kompas-Evidence-v1.0-Offline.html
 ```
+
+The v1.0 unified CLI also supports journal validation, summary, search, chronology, and explicitly requested private exports. A local CommonJS API is available via `require("./index.cjs")`; the older CLI entry points remain supported. See the [API and CLI reference](docs/API.md) and [agent integration guide](docs/AGENT-GUIDE.md). No AI service or archive is connected automatically.
 
 The independent-export CLI accepts an optional reviewed `--mapping MAPPING.json` file exported by the app; without it, no matches are confirmed. `--details` reveals potentially private fields. 
 
