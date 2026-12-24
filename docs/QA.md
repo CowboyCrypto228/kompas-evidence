@@ -35,18 +35,29 @@ The independent-export mode does not reuse stable-ID assumptions. It offers cand
 
 The independent matcher has a separate workspace. The audit and journal retain their existing state when switching among the three workspaces. The original audit DOM test checks journal default startup and third-workspace lazy mount, no remounting, language forwarding and return to the existing audit. The source package includes no private file or history.
 
+## Research navigator verification (v0.6)
+
+- Final test run: **102/102 passing** (86 prior + 16 research, migration and chronology tests). All five DOM test-double suites pass.
+- Version 1 and 2 journals migrate to version 3 while retaining previous tree entries, sources, status, documents and evidence; tasks, hypotheses and checkpoints are isolated. The tests cover reference validation and detachment after deleting linked objects, immutable checkpoint snapshots, bounded history, explicit restoration, malformed/over-limit imports, and preservation of prior privacy protections.
+- Chronology checks explicit Gregorian year/month/day intervals conservatively. Research checks are shown separately from historical births and deaths. Warnings are review prompts, not historical proof; no live research runs or automated family-tree changes occur.
+- The new research UI mock exercises isolated hypotheses, manual plans and coverage, chronology, checkpoint creation and consent/refusal of restoration, overlap with an unfinished research draft during asynchronous import, old JSON migration, literal hostile markup, and no implicit persistence or external navigation.
+- The journal disclosure mounts once and retains the research view across ordinary journal edits. Research drafts are guarded on context change, language change, full save/export and state replacement; restoration resets current lab/scan and selected context after validation, without silently deleting earlier checkpoints. Full JSON and explicit local save include all checkpoints, which can contain data removed from the live journal.
+
+Static verification checks thirteen scripts and seven stylesheets, and their twenty exact offline CSP hashes. The DOM mocks are controlled execution test doubles, not proof of actual browser layout, operating-system dialogs or native file behavior.
+
 Reproduce from the project directory:
 
 ```sh
 node --test tests/*.test.cjs
 node qa/build-offline.cjs
-python3 qa/check-static.py --offline ../Kompas-Evidence-v0.5-Offline.html
+python3 qa/check-static.py --offline ../Kompas-Evidence-v0.6-Offline.html
 node qa/test-ui-mock.cjs
-node qa/test-ui-mock.cjs ../Kompas-Evidence-v0.5-Offline.html
+node qa/test-ui-mock.cjs ../Kompas-Evidence-v0.6-Offline.html
 node qa/test-journal-ui-mock.cjs
 node qa/test-evidence-ui-mock.cjs
 node qa/test-match-ui-mock.cjs
-python3 qa/package.py ../Kompas-Evidence-v0.5.0.zip
+node qa/test-research-ui-mock.cjs
+python3 qa/package.py ../Kompas-Evidence-v0.6.0.zip
 ```
 
 The package script has a strict release-file allowlist and validates ZIP CRC. It excludes workspace data, previous backups, hosting configuration, credentials, and unrelated files.

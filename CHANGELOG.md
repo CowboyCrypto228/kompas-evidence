@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.6.0 — 2026-12-24
+
+- Local research navigator with tasks, historical place/jurisdiction fields, source coverage and blockers.
+- Separate hypotheses and arguments, never automatically applied to the family tree.
+- Chronology distinguishes historical assertions from dates of checking records; conservative date conflict reminders, no proof inference.
+- Up to five explicit manual checkpoints, validated restore, clear retention/privacy warnings. Journal schema v3 preserves v1/v2 data.
+- 102 automated tests (86 prior + 16 research/chronology and checkpoint regressions), plus five independent DOM suites.
+
 ## v0.5.0 — 2026-12-24
 
 - Explainable candidate matching between independent GEDCOM exports, with explicit one-to-one user review.

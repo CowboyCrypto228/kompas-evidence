@@ -1,5 +1,7 @@
 # Evidence laboratory and document library (journal JSON version 2)
 
+Version 2 remains readable in v0.6. See [Research navigator schema v3](RESEARCH-SCHEMA.md) for the additional task, hypothesis and checkpoint arrays; document fields are unchanged.
+
 This version adds a reusable document library to the local research journal. Version 1 JSON from v0.3 remains readable: importing it retains the existing root, people, relationship claims, their assigned statuses, research entries and import warnings. The new `documents` and `evidence` arrays are initially empty. A link's new `statusReason` text is initially empty. There is no automatic creation of evidence, change of confidence, or merging of duplicate people during migration. Export creates version 2.
 
 The original source file is not modified. The journal is a local user-authored record of claims and sources; it does not authenticate documents or independently establish parentage.

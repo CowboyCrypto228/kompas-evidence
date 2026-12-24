@@ -73,7 +73,7 @@ async function verifyLab(){
  for(const file of ['journal-resources.js','evidence-lab.js','journal-ui.js'])load(file);
  ctx.KompasJournalUI.mount(host);
  await $('j-demo').click();
- let s=await exportState();assert.equal(s.version,2);
+ let s=await exportState();assert.equal(s.version,3);
  const rel=s.links.find(x=>x.childId===s.rootId);
  const initialDocs=s.documents.length,initialEvidence=s.evidence.length;
  // Start in an explicit relationship context rather than attaching to its person only.
@@ -111,7 +111,7 @@ async function verifyLab(){
  // Old format import stays valid and preserves the confirmation without making a document up.
  const old={version:1,rootId:'c',people:[{id:'c',name:'Legacy Fictional child'},{id:'p',name:'Legacy Fictional parent'}],links:[{id:'l',childId:'c',parentId:'p',status:'confirmed'}],entries:[],importWarnings:[]};
  $('j-import-json').files=[file('legacy.json',JSON.stringify(old))];await $('j-import-json').trigger('change');await wait();
- const restored=await exportState();assert.equal(restored.version,2);assert.equal(restored.links[0].status,'confirmed');assert.deepEqual(restored.documents,[]);
+ const restored=await exportState();assert.equal(restored.version,3);assert.equal(restored.links[0].status,'confirmed');assert.deepEqual(restored.documents,[]);
  assert.match(flattened(host),/Нет (привязанного документа|документа, прикреплённого)/);
  assert.equal(writes.length,0,'lab does not write storage implicitly');assert.equal(external.length,0,'no external navigation automatically');
  console.log('Evidence lab integrated DOM double passed: relationship context, document creation and reuse, separate excerpts, literal markup, JSON export, v1 migration and review notice, no implicit persistence/navigation.');

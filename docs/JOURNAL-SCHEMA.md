@@ -1,6 +1,6 @@
 # Research workspace JSON (legacy version 1)
 
-The v0.4 application imports this format and migrates it to version 2. See [evidence schema](EVIDENCE-SCHEMA.md) for the new optional document library and attachment model; v0.3 fields are retained.
+The current application imports this format and preserves the v0.3 fields. See [evidence schema](EVIDENCE-SCHEMA.md) for v2 and [research navigator schema](RESEARCH-SCHEMA.md) for v3.
 
 The research workspace stores the user's own statements, evidence notes, unsuccessful searches, and open questions. It is separate from the original GEDCOM comparison. It does not confirm claims on behalf of the researcher. The user selects the relationship status after checking evidence.
 

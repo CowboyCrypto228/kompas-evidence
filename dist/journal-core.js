@@ -6,10 +6,15 @@
   else root.KompasJournal=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(core){
   "use strict";
-  const LIMITS=Object.freeze({people:10000,links:20000,entries:20000,documents:10000,evidence:20000,warnings:20000,text:8000,id:160,json:16_000_000});
+  const LIMITS=Object.freeze({people:10000,links:20000,entries:20000,documents:10000,evidence:20000,tasks:10000,hypotheses:10000,revisions:5,warnings:20000,text:8000,id:160,json:16_000_000});
   const KINDS=Object.freeze(["unknown","biological","adoptive","foster","social","step","disputed"]);
   const STATUSES=Object.freeze(["confirmed","probable","hypothesis"]);
   const OUTCOMES=Object.freeze(["positive","negative","conflict","blocked","planned"]);
+  const TASK_STATUSES=Object.freeze(["todo","in_progress","blocked","done"]);
+  const TASK_PRIORITIES=Object.freeze(["low","normal","high"]);
+  const HYPOTHESIS_STATUSES=Object.freeze(["open","supported","contradicted","dismissed","resolved"]);
+  const TASK_FIELDS=["title","modernPlace","historicalPlace","jurisdiction","parish","period","sourceName","coverage","unchecked","blockedReason","notes"];
+  const HYPOTHESIS_FIELDS=["title","claim","argumentsFor","argumentsAgainst","nextStep","notes"];
   const PERSON_FIELDS=["name","birthDate","birthPlace","deathDate","notes"];
   const LINK_FIELDS=["role","notes","statusReason"];
   const ORIGINAL_STATUSES=Object.freeze(["not_reviewed","index_only","original_reviewed","unavailable"]);
@@ -47,10 +52,16 @@
       if(!doc.title.trim())fail("missing_document_title","Enter a document title.");
       return doc;
     }
+    if(kind==="task"||kind==="hypothesis"){
+      const r={id,personId:identifier(input,"personId",true),linkId:identifier(input,"linkId",true),...fields(input,kind==="task"?TASK_FIELDS:HYPOTHESIS_FIELDS)};
+      if(!r.title.trim())fail("missing_title","Enter a research title.");
+      if(kind==="task")return {...r,hypothesisId:identifier(input,"hypothesisId",true),status:option(input,"status",TASK_STATUSES,"todo"),priority:option(input,"priority",TASK_PRIORITIES,"normal")};
+      return {...r,status:option(input,"status",HYPOTHESIS_STATUSES,"open")};
+    }
     if(kind==="evidence")return {id,documentId:identifier(input,"documentId"),personId:identifier(input,"personId",true),linkId:identifier(input,"linkId",true),...fields(input,EVIDENCE_FIELDS)};
     return {id,personId:identifier(input,"personId",true),linkId:identifier(input,"linkId",true),...fields(input,ENTRY_FIELDS),outcome:option(input,"outcome",OUTCOMES,"planned")};
   }
-  function empty(){return {version:2,rootId:null,people:[],links:[],entries:[],documents:[],evidence:[],importWarnings:[]};}
+  function empty(){return {version:3,rootId:null,people:[],links:[],entries:[],documents:[],evidence:[],tasks:[],hypotheses:[],revisions:[],importWarnings:[]};}
   function capacity(list,key){if(list.length>=LIMITS[key])fail("journal_limit","Journal has reached the "+key+" limit.");}
   function checkArray(value,key){
     if(!Array.isArray(value)||value.length>LIMITS[key])fail("invalid_array","Invalid or oversized journal list: "+key+".");
@@ -61,8 +72,8 @@
     for(const r of list){if(ids.has(r.id))fail("duplicate_id","Duplicate journal identifier.");ids.add(r.id);}
     return ids;
   }
-  function normalize(input){
-    if(!plain(input)||![1,2].includes(input.version))fail("invalid_version","Unsupported journal format.");
+  function normalizeState(input,allowRevisions){
+    if(!plain(input)||![1,2,3].includes(input.version))fail("invalid_version","Unsupported journal format.");
     const state=empty();
     state.people=checkArray(input.people,"people").map(x=>record(x,"person"));
     state.links=checkArray(input.links,"links").map(x=>record(x,"link"));
@@ -70,7 +81,10 @@
     // Version 1 journals contain neither array; migration does not manufacture evidence.
     state.documents=checkArray(own(input,"documents")?input.documents:(input.version===1?[]:undefined),"documents").map(x=>record(x,"document"));
     state.evidence=checkArray(own(input,"evidence")?input.evidence:(input.version===1?[]:undefined),"evidence").map(x=>record(x,"evidence"));
-    const people=checkUnique(state.people),links=checkUnique(state.links),documents=checkUnique(state.documents);checkUnique(state.entries);checkUnique(state.evidence);
+    // Version 1/2 journals migrate without manufacturing research assertions or history.
+    state.tasks=checkArray(own(input,"tasks")?input.tasks:(input.version<3?[]:undefined),"tasks").map(x=>record(x,"task"));
+    state.hypotheses=checkArray(own(input,"hypotheses")?input.hypotheses:(input.version<3?[]:undefined),"hypotheses").map(x=>record(x,"hypothesis"));
+    const people=checkUnique(state.people),links=checkUnique(state.links),documents=checkUnique(state.documents),hypotheses=checkUnique(state.hypotheses);checkUnique(state.entries);checkUnique(state.evidence);checkUnique(state.tasks);
     const docSignatures=new Set();
     for(const doc of state.documents)for(const signature of documentSignatures(doc)){
       if(docSignatures.has(signature))fail("duplicate_document","Duplicate document reference.");
@@ -92,16 +106,35 @@
       if(!documents.has(e.documentId)||(!e.personId&&!e.linkId)||(e.personId&&!people.has(e.personId))||(e.linkId&&!links.has(e.linkId)))fail("invalid_reference","An evidence attachment has a missing document or context.");
       if(e.personId&&e.linkId){const l=linkById.get(e.linkId);if(e.personId!==l.childId&&e.personId!==l.parentId)fail("invalid_reference","Evidence person is not part of its relationship.");}
     }
+    for(const r of [...state.tasks,...state.hypotheses]){
+      if((r.personId&&!people.has(r.personId))||(r.linkId&&!links.has(r.linkId))||(r.hypothesisId&&!hypotheses.has(r.hypothesisId)))
+        fail("invalid_reference","A research record has a missing context.");
+      if(r.personId&&r.linkId){const l=linkById.get(r.linkId);if(r.personId!==l.childId&&r.personId!==l.parentId)fail("invalid_reference","Research person is not part of its relationship.");}
+    }
     const warnings=own(input,"importWarnings")?input.importWarnings:[];
     if(!Array.isArray(warnings)||warnings.length>LIMITS.warnings)fail("invalid_array","Invalid import warnings.");
     state.importWarnings=warnings.map(w=>{
       if(!plain(w))fail("invalid_record","Invalid import warning.");
       return {code:str(w,"code",100),recordId:str(w,"recordId",LIMITS.id),targetId:str(w,"targetId",LIMITS.id)};
     });
-    // Keep serialized state bounded; all stored strings are treated as plain text.
+    // A checkpoint is a complete v3 journal WITHOUT nested checkpoints.
+    // Validate each one independently and account for cumulative serialized size
+    // as it is added; do not recurse into an imported revision tree.
+    const revisions=checkArray(own(input,"revisions")?input.revisions:(input.version<3?[]:undefined),"revisions");
+    if(!allowRevisions&&revisions.length)fail("nested_revisions","A checkpoint cannot contain other checkpoints.");
     if(JSON.stringify(state).length>LIMITS.json)fail("journal_limit","Journal is too large.");
+    if(allowRevisions)for(const r of revisions){
+      if(!plain(r)||!plain(r.snapshot)||r.snapshot.version!==3||!Array.isArray(r.snapshot.revisions)||r.snapshot.revisions.length)
+        fail("invalid_revision","A checkpoint needs a version 3 snapshot without nested revisions.");
+      const title=str(r,"title"),createdAt=str(r,"createdAt",100);
+      if(!title.trim()||!createdAt.trim())fail("invalid_revision","A checkpoint needs a title and date.");
+      state.revisions.push({id:identifier(r,"id"),title,createdAt,notes:str(r,"notes"),snapshot:normalizeState(r.snapshot,false)});
+      if(JSON.stringify(state).length>LIMITS.json)fail("journal_limit","Journal and checkpoints are too large.");
+    }
+    checkUnique(state.revisions);
     return state;
   }
+  function normalize(input){return normalizeState(input,true);}
   function fromJSON(text){
     if(typeof text!=="string"||text.length>LIMITS.json)fail("invalid_input","Invalid or oversized journal JSON.");
     let decoded;try{decoded=JSON.parse(text.replace(/^\uFEFF/,""));}catch(_){fail("invalid_json","Invalid journal JSON.");}
@@ -129,9 +162,9 @@
   function addPerson(state,input={}){
     checkInput(input);capacity(state.people,"people");
     const p=record({...input,id:makeId(state.people,"person",input)},"person");
-    state.people.push(p);if(state.rootId===null)state.rootId=p.id;return p.id;
+    const rootId=state.rootId===null?p.id:state.rootId;boundedMutation({...state,rootId},"people",[...state.people,p]);state.people.push(p);state.rootId=rootId;return p.id;
   }
-  function updatePerson(state,id,patch){const i=lookup(state.people,id);state.people[i]=record(merged(state.people[i],patch),"person");return state;}
+  function updatePerson(state,id,patch){const i=lookup(state.people,id),p=record(merged(state.people[i],patch),"person");const replacement=state.people.slice();replacement[i]=p;boundedMutation(state,"people",replacement);state.people[i]=p;return state;}
   function removePerson(state,id){
     lookup(state.people,id);
     const removed=new Set(state.links.filter(l=>l.childId===id||l.parentId===id).map(l=>l.id));
@@ -139,12 +172,16 @@
     state.links=state.links.filter(l=>!removed.has(l.id));
     state.entries=state.entries.filter(e=>e.personId!==id&&!removed.has(e.linkId));
     state.evidence=state.evidence.filter(e=>e.personId!==id&&!removed.has(e.linkId));
+    for(const r of [...state.tasks,...state.hypotheses]){
+      if(r.personId===id)r.personId="";
+      if(removed.has(r.linkId))r.linkId="";
+    }
     if(state.rootId===id)state.rootId=state.people[0]?.id??null;
     return state;
   }
   function setRoot(state,id){
     if(id!==null)lookup(state.people,id);
-    state.rootId=id;return state;
+    boundedMutation(state,"rootId",id);state.rootId=id;return state;
   }
   function adjacency(links,omit=null){
     const map=new Map();
@@ -171,7 +208,7 @@
     checkInput(input);capacity(state.links,"links");
     const l=record({...input,id:makeId(state.links,"link",input)},"link");
     if(l.status==="confirmed"&&!l.statusReason.trim())fail("status_reason_required","Explain the manual confirmation before saving.");
-    checkLink(state,l);state.links.push(l);return l.id;
+    checkLink(state,l);boundedMutation(state,"links",[...state.links,l]);state.links.push(l);return l.id;
   }
   function updateLink(state,id,patch){
     const i=lookup(state.links,id),old=state.links[i],l=record(merged(old,patch),"link");
@@ -179,14 +216,17 @@
     // Existing imported cycles may be annotated, but further changes cannot add a cycle.
     if(l.childId!==old.childId||l.parentId!==old.parentId){
       checkLink(state,l,id);
-      if(state.entries.some(e=>e.linkId===id)||state.evidence.some(e=>e.linkId===id))
-        fail("invalid_reference","Move or remove entries and evidence tied to the previous people before changing this link.");
+      if(state.entries.some(e=>e.linkId===id)||state.evidence.some(e=>e.linkId===id)||state.tasks.some(e=>e.linkId===id)||state.hypotheses.some(e=>e.linkId===id))
+        fail("invalid_reference","Move or detach research records tied to the previous people before changing this link.");
       if(l.status==="confirmed"&&(!own(patch,"statusReason")||!l.statusReason.trim()||l.statusReason===old.statusReason))
         fail("status_reason_required","Explain the confirmation for the new relationship.");
     }
-    state.links[i]=l;return state;
+    const replacement=state.links.slice();replacement[i]=l;boundedMutation(state,"links",replacement);state.links[i]=l;return state;
   }
-  function removeLink(state,id){lookup(state.links,id);state.links=state.links.filter(l=>l.id!==id);state.entries=state.entries.filter(e=>e.linkId!==id);state.evidence=state.evidence.filter(e=>e.linkId!==id);return state;}
+  function removeLink(state,id){lookup(state.links,id);state.links=state.links.filter(l=>l.id!==id);state.entries=state.entries.filter(e=>e.linkId!==id);state.evidence=state.evidence.filter(e=>e.linkId!==id);
+    for(const r of [...state.tasks,...state.hypotheses])if(r.linkId===id)r.linkId="";
+    return state;
+  }
   function checkEntry(state,e){
     if(!e.personId&&!e.linkId)fail("invalid_reference","Choose a journal person or relationship.");
     if(e.personId)lookup(state.people,e.personId);
@@ -194,9 +234,9 @@
   }
   function addEntry(state,input){
     checkInput(input);capacity(state.entries,"entries");
-    const e=record({...input,id:makeId(state.entries,"entry",input)},"entry");checkEntry(state,e);state.entries.push(e);return e.id;
+    const e=record({...input,id:makeId(state.entries,"entry",input)},"entry");checkEntry(state,e);boundedMutation(state,"entries",[...state.entries,e]);state.entries.push(e);return e.id;
   }
-  function updateEntry(state,id,patch){const i=lookup(state.entries,id),e=record(merged(state.entries[i],patch),"entry");checkEntry(state,e);state.entries[i]=e;return state;}
+  function updateEntry(state,id,patch){const i=lookup(state.entries,id),e=record(merged(state.entries[i],patch),"entry");checkEntry(state,e);const replacement=state.entries.slice();replacement[i]=e;boundedMutation(state,"entries",replacement);state.entries[i]=e;return state;}
   function removeEntry(state,id){lookup(state.entries,id);state.entries=state.entries.filter(e=>e.id!==id);return state;}
   // Comparison is intentionally exact and conservative. A title alone is never an identifier;
   // an archival page can contain several independent documents, so use title alongside a full locator.
@@ -254,6 +294,54 @@
     state.evidence[i]=e;return state;
   }
   function removeEvidence(state,id){lookup(state.evidence,id);state.evidence=state.evidence.filter(e=>e.id!==id);return state;}
+  // Research records are planning notes, not relationship assertions. Never
+  // update a link's status automatically or turn a hypothesis into a tree edge.
+  function checkResearch(state,r){
+    if(r.personId)lookup(state.people,r.personId);
+    if(r.linkId){
+      const l=state.links[lookup(state.links,r.linkId)];
+      if(r.personId&&r.personId!==l.childId&&r.personId!==l.parentId)fail("invalid_reference","Research person is not part of its relationship.");
+    }
+    if(r.hypothesisId)lookup(state.hypotheses,r.hypothesisId);
+  }
+  function addResearch(state,input,key,kind){
+    checkInput(input);capacity(state[key],key);
+    const r=record({...input,id:makeId(state[key],kind,input)},kind);checkResearch(state,r);
+    boundedMutation(state,key,[...state[key],r]);state[key].push(r);return r.id;
+  }
+  function updateResearch(state,id,patch,key,kind){
+    const i=lookup(state[key],id),r=record(merged(state[key][i],patch),kind);checkResearch(state,r);
+    const replacement=state[key].slice();replacement[i]=r;boundedMutation(state,key,replacement);
+    state[key][i]=r;return state;
+  }
+  function addTask(state,input){return addResearch(state,input,"tasks","task");}
+  function updateTask(state,id,patch){return updateResearch(state,id,patch,"tasks","task");}
+  function removeTask(state,id){lookup(state.tasks,id);state.tasks=state.tasks.filter(r=>r.id!==id);return state;}
+  function addHypothesis(state,input){return addResearch(state,input,"hypotheses","hypothesis");}
+  function updateHypothesis(state,id,patch){return updateResearch(state,id,patch,"hypotheses","hypothesis");}
+  function removeHypothesis(state,id){
+    lookup(state.hypotheses,id);state.hypotheses=state.hypotheses.filter(r=>r.id!==id);
+    for(const r of state.tasks)if(r.hypothesisId===id)r.hypothesisId="";
+    return state;
+  }
+  function createRevision(state,input){
+    checkInput(input);capacity(state.revisions,"revisions");
+    const title=str(input,"title"),notes=str(input,"notes");
+    if(!title.trim())fail("missing_title","Enter a checkpoint title.");
+    // Remove existing history before cloning: each revision is a single level.
+    const snapshot=normalizeState({...state,revisions:[]},false);
+    const r={id:makeId(state.revisions,"revision",input),title,createdAt:new Date().toISOString(),notes,snapshot};
+    boundedMutation(state,"revisions",[...state.revisions,r]);state.revisions.push(r);return r.id;
+  }
+  function deleteRevision(state,id){lookup(state.revisions,id);state.revisions=state.revisions.filter(r=>r.id!==id);return state;}
+  function restoreRevision(state,id){
+    // Validate both the selected checkpoint and final total size before any
+    // write to the current state. Preserve the revision list so it remains
+    // available after restoration; current unsaved edits are not included.
+    const checked=normalize(state),r=checked.revisions[lookup(checked.revisions,id)];
+    const restored=normalize({...r.snapshot,revisions:checked.revisions});
+    Object.assign(state,restored);return state;
+  }
   // These are missing-provenance reminders only: neither presence nor absence proves a claim.
   function basisWarnings(state,linkId){
     const l=state.links[lookup(state.links,linkId)];
@@ -427,7 +515,9 @@
     addDocument(s,{id:"demo-doc-a",title:"Fictional birth register entry",recordType:"Birth register",sourceName:"Fictional book",archive:"Example archive",fund:"Fictional A",inventory:"1",case:"2",folio:"3",checkedDate:"2026-12-01",originalStatus:"original_reviewed",transcription:"Alex Example, parent Jordan Example (entirely invented sample).",translation:"Fictional demonstration: Alex and Jordan are named.",notes:"No actual person or archive."});
     addEvidence(s,{id:"demo-evidence-a",documentId:"demo-doc-a",personId:"demo-root",linkId:"demo-link-a",fragment:"Fictional page 3, line 2",quotation:"Alex Example, parent Jordan Example.",argumentsFor:"Fictional record names a parent.",argumentsAgainst:"Synthetic fixture, not real evidence."});
     addEvidence(s,{id:"demo-evidence-b",documentId:"demo-doc-a",personId:"demo-parent-a",fragment:"Fictional page 3, line 2",quotation:"Jordan Example"});
+    const h=addHypothesis(s,{id:"demo-hypothesis-a",title:"Fictional place-name variant",personId:"demo-ancestor",claim:"Two invented place names may refer to the same fictional locality.",argumentsFor:"Similar name in the example index",argumentsAgainst:"Original map not reviewed",nextStep:"Compare the fictional parish boundary"});
+    addTask(s,{id:"demo-task-a",title:"Review a fictional parish register",personId:"demo-ancestor",hypothesisId:h,priority:"normal",historicalPlace:"Example parish",period:"1839–1842",sourceName:"Fictional register",coverage:"Index pages checked",unchecked:"Original pages not checked"});
     return s;
   }
-  return Object.freeze({empty,demo,normalize,fromJSON,toJSON,importGedcom,addPerson,updatePerson,removePerson,addLink,updateLink,removeLink,setRoot,addEntry,updateEntry,removeEntry,addDocument,updateDocument,removeDocument,findDuplicateDocument,addEvidence,updateEvidence,removeEvidence,basisWarnings,tree,safeURL,LIMITS,KINDS,STATUSES,OUTCOMES,ORIGINAL_STATUSES});
+  return Object.freeze({empty,demo,normalize,fromJSON,toJSON,importGedcom,addPerson,updatePerson,removePerson,addLink,updateLink,removeLink,setRoot,addEntry,updateEntry,removeEntry,addDocument,updateDocument,removeDocument,findDuplicateDocument,addEvidence,updateEvidence,removeEvidence,basisWarnings,addTask,updateTask,removeTask,addHypothesis,updateHypothesis,removeHypothesis,createRevision,deleteRevision,restoreRevision,tree,safeURL,LIMITS,KINDS,STATUSES,OUTCOMES,ORIGINAL_STATUSES,TASK_STATUSES,TASK_PRIORITIES,HYPOTHESIS_STATUSES});
 });

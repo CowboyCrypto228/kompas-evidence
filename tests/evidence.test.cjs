@@ -16,7 +16,7 @@ function legacy(){
 test('v1 migration preserves legacy people, statuses, notes, evidence log and warnings exactly',()=>{
  const old=legacy(),frozen=JSON.stringify(old),s=J.fromJSON(frozen);
  assert.equal(JSON.stringify(old),frozen);
- assert.equal(s.version,2);assert.equal(s.rootId,old.rootId);
+ assert.equal(s.version,3);assert.equal(s.rootId,old.rootId);
  assert.deepEqual(s.people,old.people);assert.deepEqual(s.entries,old.entries);assert.deepEqual(s.importWarnings,old.importWarnings);
  assert.deepEqual(s.links,[{...old.links[0],statusReason:''}]);assert.deepEqual(s.documents,[]);assert.deepEqual(s.evidence,[]);
  assert.ok(J.basisWarnings(s,'l').length,'legacy confirmation needs transparent manual review');
@@ -133,10 +133,10 @@ test('confirmation missing a specific excerpt remains a warning; mere document r
  J.removeEvidence(s,e);assert.ok(J.basisWarnings(s,l).includes('missing_linked_document'));
  assert.equal(find(s.links,l).status,'confirmed');
 });
-test('version 2 missing evidence arrays or dangling document attachments is rejected',()=>{
- const s=J.empty();assert.equal(s.version,2);
- for(const field of ['documents','evidence']){
-   const bad=JSON.parse(J.toJSON(s));delete bad[field];assert.throws(()=>J.normalize(bad));
+test('version 2 and 3 missing evidence arrays or dangling document attachments are rejected',()=>{
+ const s=J.empty();assert.equal(s.version,3);
+ for(const version of [2,3])for(const field of ['documents','evidence']){
+   const bad=JSON.parse(J.toJSON(s));bad.version=version;if(version===2){delete bad.tasks;delete bad.hypotheses;delete bad.revisions;}delete bad[field];assert.throws(()=>J.normalize(bad));
  }
  const bad=JSON.parse(J.toJSON(s));bad.documents.push({id:'d',title:'Fictional record'});bad.evidence.push({id:'ev',documentId:'d',personId:'nonexistent'});assert.throws(()=>J.normalize(bad));
 });

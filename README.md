@@ -6,7 +6,7 @@ A local, browser-based research journal and audit tool for family trees in GEDCO
 
 ## Open the application
 
-Extract this archive and open **`dist/index.html`** (or use the separately supplied single-file `Kompas-Evidence-v0.5-Offline.html`) in a modern desktop browser. Keep the other files in `dist` with it. If your mobile file viewer cannot execute local JavaScript, open the application via its hosted private copy instead.
+Extract this archive and open **`dist/index.html`** (or use the separately supplied single-file `Kompas-Evidence-v0.6-Offline.html`) in a modern desktop browser. Keep the other files in `dist` with it. If your mobile file viewer cannot execute local JavaScript, open the application via its hosted private copy instead.
 
 No installation, account, server, or API key is required for the browser application. Start with the built-in fictional demo, or select an earlier and later GEDCOM file. Confirm that both files preserve the same individual identifiers, then run the comparison.
 
@@ -31,9 +31,15 @@ Work is initially kept in memory. Save to this browser explicitly if desired, an
 
 The research-resource catalog provides external links, local search-template generation in alternative names/languages, and a copyable archive request draft. These are not live database connections or an automated archive search. Clicking an external search sends the query to a third party only after confirmation; avoid personal details of living people. The app does not submit archive requests.
 
+## Research navigator (v0.6)
+
+Open **Research navigator** in Tree and journal, or use **Research plan** on a person card. Track manual tasks and archive coverage, including period, historical jurisdiction, place and parish. Record hypotheses separately from tree assertions; editing a hypothesis or marking a task done does not change family links or verify research. The chronology distinguishes historical birth/death data from dates on which you examined documents or logged searches. Only supported explicit dates contribute to its conservative review warnings.
+
+Create up to five manual checkpoints to retain earlier versions of your journal. Restoring one replaces the current journal content while retaining the list of checkpoints; export or create a new checkpoint first if you need to preserve recent changes. A checkpoint can retain people, evidence, and other private data that you later delete from the live journal. Delete unneeded checkpoints separately. The whole JSON backup and explicit browser copy include checkpoints, and neither is encrypted by this app. See [Research navigator method](docs/RESEARCH-NAVIGATOR.md).
+
 ## Documents and evidence
 
-Create a document once in the local document library, then link specific excerpts to one or more people or relationships. Keep citations, relevant fragments, arguments, transcription and translation separate from the document's source metadata. Original-review status and relationship status are chosen by the researcher; no automatic verification is performed. Previously confirmed links that lack recorded justification or linked evidence remain unchanged and display a review warning. Version 1 (v0.3) journal JSON imports into version 2 without dropping prior records or statuses.
+Create a document once in the local document library, then link specific excerpts to one or more people or relationships. Keep citations, relevant fragments, arguments, transcription and translation separate from the document's source metadata. Original-review status and relationship status are chosen by the researcher; no automatic verification is performed. Previously confirmed links that lack recorded justification or linked evidence remain unchanged and display a review warning. Version 1 and version 2 journal JSON import into version 3 without dropping prior records or statuses.
 
 A local scan viewer opens supported image files in the browser with zoom, rotation and contrast controls. The image is temporary and is **not included** in local storage or journal JSON. Keep the original file separately and reopen as needed. PDF viewing depends on the browser; there is no OCR/HTR.
 
@@ -66,7 +72,7 @@ node scripts/cli.cjs examples/before.ged examples/after.ged --stable-ids
 node scripts/cli.cjs examples/before.ged examples/after.ged --stable-ids --details
 node scripts/match-cli.cjs examples/match-before.ged examples/match-after.ged
 node --test tests/*.test.cjs
-node qa/build-offline.cjs Kompas-Evidence-v0.5-Offline.html
+node qa/build-offline.cjs Kompas-Evidence-v0.6-Offline.html
 ```
 
 The independent-export CLI accepts an optional reviewed `--mapping MAPPING.json` file exported by the app; without it, no matches are confirmed. `--details` reveals potentially private fields. 

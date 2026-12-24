@@ -12,6 +12,8 @@ args = parser.parse_args()
 required = {
     "README.md", "README.ru.md", ".gitignore", ".github/workflows/test.yml",
     "package.json", "LICENSE", "ROADMAP.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md",
+    "dist/research-time.js", "dist/research-ui.js", "dist/research.css",
+    "tests/research.test.cjs", "qa/test-research-ui-mock.cjs", "docs/RESEARCH-NAVIGATOR.md", "docs/RESEARCH-SCHEMA.md",
     "dist/match-core.js", "dist/match-demo.js", "dist/match-ui.js", "dist/match.css",
     "examples/match-before.ged", "examples/match-after.ged", "docs/MATCHING-METHOD.md", "tests/matcher.test.cjs",
     "qa/test-match-ui-mock.cjs", "scripts/match-cli.cjs",
