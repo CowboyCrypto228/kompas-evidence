@@ -1,0 +1,53 @@
+# Architecture and review
+
+Kompas Evidence is a buildless application. Its scope is **auditing claims**, not proving lineage or reconstructing missing ancestors.
+
+## Components
+
+- `dist/core.js`: parses supported UTF-8 GEDCOM records, constructs asserted parent-role links, compares snapshots by stable cross-reference IDs, and produces review findings. This module is also used by the offline CLI.
+- `dist/demo-data.js`: two fictional snapshots from `examples/`. No actual family tree or private record is included.
+- `dist/index.html`, `styles.css`, `app.js`: mobile-friendly local browser workflow for selecting files, comparing snapshots, inspecting result details, and exporting reports. The user's inputs do not need any backend.
+- `scripts/cli.cjs`: command-line entry point with an explicit stable-ID acknowledgment; default output is aggregate rather than personal details.
+- `tests/`: built-in Node test-runner regression cases; use fictional data only.
+- `docs/FORMAT.md`: exact data assumptions and interpretation limits.
+
+No client-side framework, dependency installation, network data API, or database is required. Existing GEDCOM files are the source of assertions. These files remain unmodified. Store confidential family records outside the code repository.
+
+## Assertions and evidence
+
+A comparison is meaningful only when both snapshots use the same record identifiers for the same people. It does not attempt to reconcile independently exported or renumbered data. A change is relative to the input files, not to historical facts. In particular, a source citation's presence does not authenticate the underlying document, and an event attached to one family does not transfer citation support to another family.
+
+Review warnings are intentionally conservative. Even when no structural warning is emitted, the underlying assertions require human review; the audit is not a full GEDCOM standards validator. Never use the output to claim that a relationship has been proven.
+
+## Release checklist
+
+1. Run the synthetic tests and CLI example (see README).
+2. Verify the browser workflow on narrow and wide views; check Russian and English, demo, filters, reset, stable-ID acknowledgment, and both report formats.
+3. Inspect the browser's network requests and source for unauthorized transmission. No private samples are used for testing or source-code distribution.
+4. Record exact observed test outcomes and known gaps in `docs/QA.md`. Do not imply browser or device testing that was not performed.
+5. Before a public OSS release, obtain the project owner's approval of the license and review the source archive. Do not publish demo audit reports that contain real identities or sensitive source details.
+
+## Contribution direction
+
+Prioritize interoperable GEDCOM parsing, explicit per-family/per-claim evidence context, well-defined tests, accessibility, privacy, and reproducible documentation. Public bug reports should use minimal fictional data. Do not add telemetry or upload selected files.
+
+## Research workspace (v0.3)
+
+The research journal and comparative audit are independent workspaces. The top navigation toggles their views without combining or uploading their data.
+
+- `dist/journal-core.js`: a bounded local model of people, relationship assertions and research entries. It validates structured JSON and imports common GEDCOM individual/family records, preserving cross-reference IDs. Imported relationship status is hypothesis; citation placement is not proof.
+- `dist/journal-ui.js`, `dist/journal.css`: ancestor tree with guarded depth and repeated/cyclic branch markers, editable people and parent-role assertions, and a research log attached to a person or a link. Unknown parent slots represent gaps, not invented people. The workspace has explicit local save/restore/delete and export/import of JSON.
+- `dist/journal-resources.js`, `dist/journal-resources.css`: manually operated official resources and query preparation. The catalog does not connect to databases or transmit data. An external search is launched only when the user explicitly confirms it.
+- `docs/JOURNAL-SCHEMA.md`: structured data format, status meanings, coverage fields and privacy.
+- `docs/RESEARCH-SOURCES.md`: manual research destinations and their verification limits.
+
+The user can store a journal copy in the browser only through an explicit save. No shared database, implicit profile synchronization, account access or research automation is implemented. The tool's structured fields support recording source provenance, including archive references and scan coverage, rather than claiming evidence was checked when it was not.
+
+## Evidence laboratory (v0.4)
+
+- Journal schema v2 extends v1 with reusable bibliographic documents and separate evidence attachments to people/relationships, plus manual status explanations. Old research logs and codes stay intact; no converted records, confidence upgrades or inferred identity.
+- `dist/evidence-lab.js` and `dist/evidence-lab.css` expose the document library and specific excerpts/arguments in the current research context.
+- `dist/scan-viewer.js` and `dist/scan-viewer.css` display a deliberately selected local raster image and provide basic viewing adjustments. Temporary file bytes are not stored in journal exports; the viewer clears when the workspace is replaced. PDF is an explicit local-browser navigation, not an embedded PDF parser.
+- `docs/EVIDENCE-SCHEMA.md` documents migration, link validation, deduplication, deletion and provenance-review reminders.
+
+The beginner workflow starts in the research tree, with comparison as a separate workspace. Evidence metadata is saved with the journal using the same explicit local-save or JSON-export path, while selected scan bytes are never automatically included.

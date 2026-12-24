@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Локальная проверка изменений родственных связей и ссылок на источники в GEDCOM.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Kompas Evidence</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="core.js"></script>
+  <script defer src="demo-data.js"></script>
+  <link rel="stylesheet" href="journal.css">
+  <link rel="stylesheet" href="journal-resources.css">
+  <script defer src="journal-core.js"></script>
+  <script defer src="journal-resources.js"></script>
+  <link rel="stylesheet" href="evidence-lab.css">
+  <link rel="stylesheet" href="scan-viewer.css">
+  <script defer src="scan-viewer.js"></script>
+  <script defer src="evidence-lab.js"></script>
+  <script defer src="journal-ui.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#journal-root" data-i18n="skip">К основному содержимому</a>
+  <header class="topbar">
+    <div class="brand" aria-label="Kompas Evidence">
+      <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="19" stroke="currentColor" stroke-width="2"/><path d="M24 3v5M24 40v5M3 24h5M40 24h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M30.8 16.5 25.7 25.7 16.5 30.8l5.1-9.2 9.2-5.1Z" fill="#F99A57" stroke="#F99A57" stroke-width="1.8" stroke-linejoin="round"/><path d="m30.8 16.5-5.1 9.2-4.1-4.1 9.2-5.1Z" fill="#FFF7ED" stroke="#FFF7ED" stroke-width="1.2" stroke-linejoin="round"/></svg></span>
+      <div><strong>Kompas<span class="brand-evidence"> Evidence</span></strong><span class="topbar-label" data-i18n="brandLabel">Инструмент проверки родословных</span></div>
+    </div>
+    <div class="header-right"><span class="local-badge"><span aria-hidden="true" class="status-dot"></span><span data-i18n="local">Локальная обработка</span></span>
+      <div class="language" role="group" aria-label="Language">
+        <button type="button" id="lang-ru" aria-pressed="true" lang="ru">RU</button>
+        <button type="button" id="lang-en" aria-pressed="false" lang="en">EN</button>
+      </div>
+    </div>
+  </header>
+  <nav class="workspace-nav" aria-label="Разделы приложения" id="workspace-nav">
+    <button class="workspace-tab" type="button" id="journal-tab" aria-controls="journal-root" aria-pressed="true">Дерево и журнал</button>
+    <button class="workspace-tab" type="button" id="audit-tab" aria-controls="main" aria-pressed="false">Проверка изменений</button>
+  </nav>
+  <main id="main" class="container" hidden>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <span class="eyebrow" data-i18n="heroEye">ПРОВЕРКА · СРАВНЕНИЕ · ИСТОЧНИКИ</span>
+        <h1 id="hero-title" data-i18n="heroTitle">Сверяйте факты, а не догадки.</h1>
+        <p data-i18n="heroText">Сравните две версии GEDCOM, найдите добавленные и удалённые родственные связи, проверьте ссылки на источники и получите понятный список для ручной проверки.</p>
+      </div>
+      <div class="hero-mark" aria-hidden="true">
+        <svg viewBox="0 0 235 122" fill="none"><path d="M43 34h38m-19 0v28m0 0h45m-45 0H18m89 0v27M18 62v27M145 36h45m-22.5 0v26m0 0h49m-49 0h-39m88 0v27m-88-27v27" stroke="#67B7AD" stroke-width="1.5" stroke-dasharray="3 3"/><rect x="29" y="15" width="28" height="23" rx="6" fill="#DAEEE9" stroke="#5DAA9E"/><rect x="67" y="15" width="28" height="23" rx="6" fill="#DAEEE9" stroke="#5DAA9E"/><rect x="5" y="78" width="28" height="23" rx="6" fill="#DAEEE9" stroke="#5DAA9E"/><rect x="93" y="78" width="28" height="23" rx="6" fill="#DAEEE9" stroke="#5DAA9E"/><rect x="131" y="15" width="28" height="23" rx="6" fill="#DAEEE9" stroke="#5DAA9E"/><rect x="176" y="15" width="28" height="23" rx="6" fill="#DAEEE9" stroke="#5DAA9E"/><rect x="115" y="78" width="28" height="23" rx="6" fill="#DAEEE9" stroke="#5DAA9E"/><rect x="202" y="78" width="28" height="23" rx="6" fill="#FFE2CB" stroke="#EF9651"/><path d="M216 83v13m-6.5-6.5h13" stroke="#A64B16" stroke-width="2" stroke-linecap="round"/><circle cx="119" cy="61" r="16" fill="#143D3C"/><path d="m112 61 4.8 5 9-10.5" stroke="#B9F2DF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n="heroMark">Было · Стало · Проверили</span>
+      </div>
+    </section>
+
+    <section class="panel setup" aria-labelledby="setup-title">
+      <div class="panel-heading">
+        <div><span class="step-label" data-i18n="step1">ШАГ 1</span><h2 id="setup-title" data-i18n="setupTitle">Выберите две версии</h2><p data-i18n="setupText">Исходный экспорт и его обновлённая копия. Файлы остаются в вашем браузере.</p></div>
+        <button class="button secondary" type="button" id="demo-btn"><span aria-hidden="true">◈</span> <span data-i18n="demo">Попробовать демо</span></button>
+      </div>
+      <div class="file-grid">
+        <div class="file-card" id="before-card">
+          <div class="file-heading"><span class="file-number" aria-hidden="true">01</span><div><h3 data-i18n="before">Было</h3><p data-i18n="beforeDesc">Исходная версия</p></div></div>
+          <input class="hidden-input" type="file" id="before-input" accept=".ged,.gedcom,.txt,text/plain" aria-label="Исходный GEDCOM" tabindex="-1">
+          <button class="file-select" id="before-select" type="button"><span aria-hidden="true" class="file-glyph">＋</span><span data-i18n="choose">Выбрать файл</span></button>
+          <div class="file-info"><span class="file-name" id="before-name" data-i18n="noFile">Не выбран</span><span class="file-size" id="before-size"></span></div>
+        </div>
+        <div class="file-card" id="after-card">
+          <div class="file-heading"><span class="file-number changed" aria-hidden="true">02</span><div><h3 data-i18n="after">Стало</h3><p data-i18n="afterDesc">Обновлённая версия</p></div></div>
+          <input class="hidden-input" type="file" id="after-input" accept=".ged,.gedcom,.txt,text/plain" aria-label="Обновлённый GEDCOM" tabindex="-1">
+          <button class="file-select" id="after-select" type="button"><span aria-hidden="true" class="file-glyph">＋</span><span data-i18n="choose">Выбрать файл</span></button>
+          <div class="file-info"><span class="file-name" id="after-name" data-i18n="noFile">Не выбран</span><span class="file-size" id="after-size"></span></div>
+        </div>
+      </div>
+      <p class="file-note" data-i18n="fileNote">Текстовые GEDCOM в UTF-8, до 8 МБ каждый. PDF, ZIP и изображения не поддерживаются. С компьютера файл можно перетащить в нужную область.</p>
+      <div class="confirm-box">
+        <label class="check-label"><input id="stable-ids" type="checkbox"><span><strong data-i18n="stable">Подтверждаю, что идентификаторы записей не менялись.</strong><span class="check-description" data-i18n="stableHelp">Например, @I12@ в обеих версиях относится к одному и тому же человеку. Независимые экспорты и перенумерованные файлы могут дать ложные изменения.</span></span></label>
+      </div>
+      <div class="setup-actions">
+        <button type="button" class="button primary" id="audit-btn" disabled><svg aria-hidden="true" viewBox="0 0 20 20" fill="none"><circle cx="8.5" cy="8.5" r="5.6" stroke="currentColor" stroke-width="1.8"/><path d="m13 13 4.1 4.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span data-i18n="audit">Сравнить версии</span></button>
+        <button type="button" class="button ghost" id="clear-btn" data-i18n="clear">Очистить</button>
+        <p id="setup-status" class="setup-status" role="status" aria-live="polite" data-i18n="readyHint">Выберите оба файла и подтвердите ID.</p>
+      </div>
+      <div id="error-box" role="alert" class="error-box" hidden></div>
+    </section>
+
+    <section id="results" aria-labelledby="results-title" hidden>
+      <div class="panel overview">
+        <div class="panel-heading"><div><span class="step-label" data-i18n="step2">ШАГ 2</span><h2 id="results-title" tabindex="-1" data-i18n="resultsTitle">Результат сравнения</h2><p id="result-context" class="context-text"></p></div><span id="review-badge" class="review-badge"></span></div>
+        <div class="metric-grid" id="metrics"></div>
+        <div class="review-note"><span aria-hidden="true" class="note-icon">i</span><div><strong data-i18n="evidenceWarning">Ссылка на источник — не доказательство.</strong><p data-i18n="evidenceWarningText">Даже правильно привязанную запись нужно проверить по документу. Приложение не решает, кто является настоящим родителем, и не подтверждает происхождение.</p></div></div>
+        <div class="citation-overview">
+          <h3 data-i18n="citationTitle">Сигналы источников</h3>
+          <p data-i18n="citationDesc">Распределение только по добавленным связям. Сигнал показывает структуру ссылки, а не достоверность документа.</p>
+          <div id="citation-bars" class="citation-bars"></div>
+        </div>
+        <div id="identity-note" class="identity-note" hidden></div>
+      </div>
+      <div class="panel rows-panel">
+        <div class="panel-heading"><div><h2 data-i18n="linksTitle">Родственные связи</h2><p data-i18n="linksDesc">Найдите связь, раскройте детали и источники.</p></div></div>
+        <div class="filters">
+          <label class="search-field"><span data-i18n="search">Поиск</span><input type="search" id="search-input" data-i18n-placeholder="searchPlaceholder" placeholder="Имя, ID или название источника"></label>
+          <label><span data-i18n="kindLabel">Изменение</span><select id="kind-filter">
+            <option value="changes" data-i18n="filterChanges">Все изменения</option><option value="all" data-i18n="filterAll">Все связи</option><option value="added" data-i18n="filterAdded">Добавленные</option><option value="removed" data-i18n="filterRemoved">Удалённые</option><option value="unchanged" data-i18n="filterUnchanged">Сохранённые</option>
+          </select></label>
+          <label><span data-i18n="signalLabel">Источник</span><select id="citation-filter">
+            <option value="all" data-i18n="filterSignals">Все сигналы</option><option value="family_scoped_event_citation" data-i18n="sigScoped">Событие + семья</option><option value="family_citation_only" data-i18n="sigFamily">Источник семьи</option><option value="unscoped_event_citation" data-i18n="sigUnscoped">Событие без уточнения</option><option value="no_resolved_citation" data-i18n="sigNone">Нет разрешённой ссылки</option>
+          </select></label>
+          <label class="warn-filter"><input id="warnings-filter" type="checkbox"><span data-i18n="onlyWarnings">Только предупреждения</span></label>
+        </div>
+        <p class="list-count" id="list-count" role="status" aria-live="polite"></p>
+        <div id="relationship-list" class="relationship-list"></div>
+        <div id="pager" class="pager" hidden><button type="button" class="button secondary small" id="prev-page" data-i18n="prev">Назад</button><span id="page-label"></span><button type="button" class="button secondary small" id="next-page" data-i18n="next">Далее</button></div>
+      </div>
+      <div class="panel integrity-panel">
+        <div class="panel-heading"><div><h2 data-i18n="issuesTitle">Целостность данных</h2><p data-i18n="issuesDesc">Структурные проблемы исходной и обновлённой версий, а также сравнения.</p></div></div>
+        <div id="integrity-cycle" class="integrity-cycle" hidden></div>
+        <div id="issue-list" class="issue-list"></div>
+        <button id="show-more-issues" class="button secondary small" type="button" data-i18n="moreIssues" hidden>Показать ещё</button>
+      </div>
+      <div class="panel export-panel">
+        <div class="panel-heading"><div><h2 data-i18n="exportTitle">Экспорт отчёта</h2><p data-i18n="exportDesc">Скачайте результаты для дальнейшего анализа. Экспорт не содержит самих файлов GEDCOM.</p></div></div>
+        <div class="export-grid">
+          <div class="export-option"><h3 data-i18n="summaryExport">Сводка без имён</h3><p data-i18n="summaryExportDesc">Количество связей и предупреждений без записей о людях. Сводка не гарантирует анонимность.</p><button type="button" class="button secondary" id="download-summary" data-i18n="summaryJSON">Скачать сводку JSON</button></div>
+          <div class="export-option"><h3 data-i18n="detailExport">Подробный отчёт</h3><p data-i18n="detailExportDesc">Может содержать имена, идентификаторы и названия источников. Не публикуйте без проверки.</p>
+            <label class="check-label export-confirm"><input type="checkbox" id="export-confirm"><span data-i18n="exportConfirm">Я понимаю, что отчёт может содержать личные данные.</span></label>
+            <div class="export-buttons"><button type="button" class="button secondary" id="download-json" disabled data-i18n="detailJSON">JSON</button><button type="button" class="button secondary" id="download-csv" disabled data-i18n="detailCSV">CSV</button></div>
+          </div>
+        </div>
+        <p id="export-status" role="status" aria-live="polite" class="setup-status"></p>
+      </div>
+    </section>
+    <section class="panel info-panel" aria-labelledby="about-title">
+      <div><span class="step-label" data-i18n="aboutEye">ОБ ИНСТРУМЕНТЕ</span><h2 id="about-title" data-i18n="aboutTitle">Ваши данные под вашим контролем</h2></div>
+      <div class="info-grid">
+        <article><span class="info-icon" aria-hidden="true">◌</span><h3 data-i18n="privacyTitle">Работает локально</h3><p data-i18n="privacyText">Приложение читает файлы в памяти браузера. Содержимое файлов не отправляется на сервер и не сохраняется приложением. Загруженный отчёт останется на вашем устройстве.</p></article>
+        <article><span class="info-icon" aria-hidden="true">≋</span><h3 data-i18n="limitsTitle">Что сравнивается</h3><p data-i18n="limitsText">Базовые структуры GEDCOM 5.5.1 и 7: INDI, FAM, HUSB, WIFE, CHIL и ссылки SOUR. Сравнение на основе ID; это не полная проверка формата и не анализ ДНК.</p></article>
+        <article><span class="info-icon" aria-hidden="true">✓</span><h3 data-i18n="manualTitle">Человек принимает решение</h3><p data-i18n="manualText">Сигналы цитирования и хронологии помогают выбрать записи для ручной проверки. Отсутствие предупреждений не доказывает точность родословной.</p></article>
+      </div>
+      <details class="technical"><summary data-i18n="technicalTitle">Как читать сигналы источников</summary><div class="technical-content">
+        <p><strong data-i18n="sigScoped">Событие + семья</strong> — <span data-i18n="helpScoped">событие ребёнка с указанием этой семьи и найденной записью источника. Проверьте, к какому именно родителю относится документ.</span></p>
+        <p><strong data-i18n="sigFamily">Источник семьи</strong> — <span data-i18n="helpFamily">ссылка находится в записи семьи, но может относиться не ко всем её связям.</span></p>
+        <p><strong data-i18n="sigUnscoped">Событие без уточнения</strong> — <span data-i18n="helpUnscoped">обнаружена ссылка из события ребёнка без однозначного указания семьи.</span></p>
+        <p><strong data-i18n="sigNone">Нет разрешённой ссылки</strong> — <span data-i18n="helpNone">не найден подходящий доступный указатель на источник. Это не означает, что исторического доказательства нет.</span></p>
+        <p data-i18n="demoPrivacy">Встроенный демо-набор полностью вымышлен.</p>
+      </div></details>
+    </section>
+  </main>
+  <section id="journal-root" class="container" aria-label="Дерево и журнал"></section>
+  <footer class="footer"><span>Kompas Evidence <span class="version">v0.4</span></span><span data-i18n="footer">Локальный инструмент исследователя · Не изменяет GEDCOM</span></footer>
+</body>
+</html>

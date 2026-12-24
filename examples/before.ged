@@ -1,0 +1,75 @@
+0 HEAD
+1 GEDC
+2 VERS 7.0
+0 @I01@ INDI
+1 NAME Alex /Example/
+1 BIRT
+2 DATE 1905
+2 FAMC @F01@
+2 SOUR @S01@
+3 PAGE Fictional page A
+1 FAMC @F01@
+2 PEDI BIRTH
+0 @I02@ INDI
+1 NAME Jordan /Example/
+1 BIRT
+2 DATE 1875
+1 FAMS @F01@
+0 @I03@ INDI
+1 NAME Robin /Example/
+1 BIRT
+2 DATE 1900
+1 FAMC @F02@
+2 PEDI BIRTH
+0 @I04@ INDI
+1 NAME Taylor /Example/
+1 BIRT
+2 DATE 1870
+1 FAMS @F02@
+0 @I05@ INDI
+1 NAME Casey /Example/
+1 BIRT
+2 DATE 1907
+0 @I06@ INDI
+1 NAME Drew /Example/
+1 BIRT
+2 DATE 1874
+0 @I07@ INDI
+1 NAME Avery /Example/
+1 BIRT
+2 DATE 1910
+0 @I08@ INDI
+1 NAME Morgan /Example/
+1 BIRT
+2 DATE 1881
+0 @I09@ INDI
+1 NAME Riley /Example/
+1 BIRT
+2 DATE 1902
+0 @I10@ INDI
+1 NAME Quinn /Example/
+1 BIRT
+2 DATE 1915
+0 @I11@ INDI
+1 NAME Jamie /Example/
+1 BIRT
+2 DATE 1904
+0 @I12@ INDI
+1 NAME Blair /Example/
+1 BIRT
+2 DATE 1877
+0 @F01@ FAM
+1 HUSB @I02@
+1 CHIL @I01@
+0 @F02@ FAM
+1 HUSB @I04@
+1 CHIL @I03@
+0 @S01@ SOUR
+1 TITL Fictional birth-register entry (demo only)
+0 @S02@ SOUR
+1 TITL Fictional family register (demo only)
+0 @S03@ SOUR
+1 TITL Fictional birth-index entry (demo only)
+0 @S04@ SOUR
+1 TITL Fictional baptismal entry (demo only)
+0 TRLR

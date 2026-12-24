@@ -1,0 +1,17 @@
+.DS_Store
+Thumbs.db
+node_modules/
+*.log
+*.tmp
+*.zip
+__pycache__/
+*.pyc
+.env
+.env.*
+.openai/
+*.ged
+!examples/*.ged
+*.gdz
+private/
+reports/
+coverage/

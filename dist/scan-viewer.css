@@ -1,0 +1,14 @@
+.ks-panel{min-width:0;max-width:100%;border:1px solid #cfdfd9;padding:1rem;border-radius:15px;background:#f7fbf9;margin-block:1rem;overflow:hidden}
+.ks-panel h3{margin-bottom:.65rem;color:#183d36}
+.ks-note,.ks-error{margin:.45rem 0;font-size:.92rem;overflow-wrap:anywhere;color:#496861}
+.ks-error{color:#9c2c25;font-weight:600}
+.ks-actions{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.6rem;margin:.7rem 0}
+.ks-button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:.55rem .8rem;border:1px solid #9fbfb5;border-radius:9px;background:white;color:#125b50;cursor:pointer;text-decoration:none;font:inherit;font-size:.93rem;line-height:1.35}
+.ks-button[aria-pressed=true]{background:#d1eee3;border-color:#1f8270;color:#0d554b;font-weight:bold}
+.ks-button:focus-visible,.ks-viewport:focus-visible{outline:3px solid #267f70;outline-offset:2px}
+.ks-field{display:grid;gap:.2rem;font-size:.9rem;color:#35554d}
+.ks-field select{min-height:42px;border:1px solid #9fbfb5;border-radius:9px;padding:.4rem;background:white;font:inherit;color:#183d36}
+.ks-viewport{overflow:auto;overscroll-behavior:contain;max-width:100%;max-height:min(65vh,680px);min-height:100px;background:#dde9e3;border:1px solid #b9cec5;border-radius:9px;padding:6px}
+.ks-canvas{display:block;max-width:none;max-height:none;margin:auto;background:white}
+.ks-canvas.ks-high{filter:contrast(1.55)}
+@media(max-width:520px){.ks-panel{padding:.7rem}.ks-actions{align-items:stretch}.ks-tools .ks-field{width:100%}.ks-tools .ks-field select{width:100%}.ks-viewport{padding:4px}}

@@ -1,0 +1,22 @@
+.evidence-lab{--ev-bg:#fff;--ev-line:#d9e6df;--ev-ink:#19372f;--ev-muted:#49655c;--ev-accent:#147c6a;--ev-soft:#eef7f3;color:var(--ev-ink);margin:24px 0;scroll-margin-top:20px}
+.evidence-lab *{box-sizing:border-box;min-width:0}
+.ev-main{display:grid;gap:12px}.ev-header{padding:4px 0}.ev-header>div:first-child{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ev-accent)}
+.ev-header h2,.ev-panel h3,.ev-editor h3{margin:.35rem 0 .6rem}.ev-main h4{margin:.65rem 0 .35rem;overflow-wrap:anywhere}.ev-muted{color:var(--ev-muted);font-size:.93rem;line-height:1.6;margin:.35rem 0;overflow-wrap:anywhere}
+.ev-panel,.ev-editor{background:var(--ev-bg);border:1px solid var(--ev-line);border-radius:17px;padding:clamp(13px,3vw,22px);box-shadow:0 5px 20px #1f48340a}
+.ev-context{border-top:3px solid var(--ev-accent)}.ev-editor{border:2px solid var(--ev-accent)}.ev-editor[hidden]{display:none}
+.ev-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:.7rem 0 .15rem}
+.ev-btn{appearance:none;max-width:100%;border:1px solid var(--ev-line);background:#fff;color:var(--ev-ink);border-radius:10px;padding:10px 14px;font:inherit;font-size:.9rem;font-weight:650;line-height:1.35;cursor:pointer;white-space:normal;overflow-wrap:anywhere}
+.ev-btn:hover{background:#eef6f2;border-color:#8cb7a7}.ev-btn:focus-visible,.ev-field input:focus-visible,.ev-field select:focus-visible,.ev-field textarea:focus-visible,.ev-search:focus-visible{outline:3px solid #5bb29f;outline-offset:2px}.ev-primary{border-color:#147c6a;background:#147c6a;color:white}.ev-primary:hover{background:#096151;color:white}.ev-mini{font-size:.85rem;padding:7px 10px}.ev-danger{color:#9b3327;border-color:#e8c4bd}
+.ev-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:10px 0}.ev-field{display:grid;gap:5px;align-content:start;font-size:.88rem;font-weight:650}.ev-field span{overflow-wrap:anywhere}
+.ev-field input,.ev-field textarea,.ev-field select,.ev-search,.ev-reuse select{width:100%;max-width:100%;border:1px solid #aec9be;background:#fff;border-radius:9px;padding:10px;color:var(--ev-ink);font:inherit;font-size:1rem;line-height:1.4}
+.ev-field textarea{resize:vertical;min-height:74px}.ev-field:has(textarea){grid-column:1/-1}.ev-reuse{display:flex;align-items:center;gap:8px;max-width:100%;margin:12px 0}.ev-reuse select{flex:1}
+.ev-details{border:1px solid var(--ev-line);border-radius:10px;padding:.6rem .8rem;margin:.6rem 0}.ev-details summary{cursor:pointer;color:#246455;font-weight:650;font-size:.91rem;overflow-wrap:anywhere}
+.ev-meta{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,2fr);gap:.3rem .7rem;margin:.8rem 0 0;font-size:.9rem}.ev-meta dt{color:var(--ev-muted);font-weight:600}.ev-meta dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.ev-doc-list{display:grid;gap:10px;margin-top:10px}
+.ev-document,.ev-evidence{border:1px solid var(--ev-line);background:#fbfdfc;border-radius:12px;padding:12px;margin:8px 0}.ev-evidence{background:#f8fbf9;border-left:3px solid #8cb7a7}
+.ev-doc-top{display:flex;gap:9px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}.ev-doc-top h4{margin:0}
+.ev-badge{display:inline-block;padding:.25rem .45rem;border-radius:6px;font-size:.76rem;line-height:1.35;background:#f0eee4;color:#634713}.ev-original_reviewed{background:#e3f2e9;color:#125b42}.ev-unavailable{background:#f7e7e7;color:#813330}
+.ev-evidence blockquote{border-left:3px solid #a8c8b9;margin:.5rem 0;padding:.25rem .75rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.ev-warning{border:1px solid #e2c791;background:#fff7e6;padding:10px 12px;border-radius:10px;color:#76541b;font-size:.92rem}.ev-warning .ev-muted{color:#76541b}
+.ev-notice{padding:0;color:var(--ev-muted);font-size:.93rem;overflow-wrap:anywhere}.ev-notice:not(:empty){padding:9px 12px;background:var(--ev-soft);border-radius:10px}.ev-notice.ev-error:not(:empty){background:#fce9e5;color:#8a3428}
+.ev-external{font-weight:650;font-size:.9rem;color:#12695a;overflow-wrap:anywhere}.ev-search{margin:6px 0}
+@media(max-width:600px){.ev-form-grid{grid-template-columns:minmax(0,1fr)}.ev-reuse{flex-direction:column;align-items:stretch}.ev-meta{grid-template-columns:minmax(0,1fr)}.ev-meta dt{margin-top:.4rem}.ev-btn:not(.ev-mini){min-height:42px}.ev-actions{gap:6px}.ev-header h2{font-size:1.35rem}}
